@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Käme Hub – Yle</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f0f4f8;color:#1a1a2e;min-height:100vh}
+button,input,select,textarea{font-family:inherit}
+:root{
+  --blue:#0068BD;--blue-d:#0054a0;--blue-l:#e8f4fd;--blue-m:#bfdfff;
+  --red:#e53935;--green:#1b9e4b;--amber:#e67e00;
+  --bg:#f0f4f8;--card:#fff;--border:1px solid #dde4ed;
+  --text:#1a1a2e;--muted:#5a6680;--faint:#9aa3b8;
+  --r:12px;--rs:8px;--shadow:0 1px 3px rgba(0,40,100,.08);
+}
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:linear-gradient(135deg,#0068BD,#003f7a)}
+.login-box{background:#fff;border-radius:20px;padding:36px 28px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.login-logo{width:64px;height:64px;background:var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:26px;font-weight:800;color:#fff;box-shadow:0 4px 16px rgba(0,104,189,.4)}
+.login-title{font-size:24px;font-weight:700;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5}
+#googleBtn{display:flex;justify-content:center;min-height:44px}
+.login-err{font-size:12px;color:var(--red);margin-top:12px;display:none}
+#app{display:none;flex-direction:column;min-height:100vh}
+.hdr{background:var(--blue);padding:0 16px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,40,100,.2)}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-logo{background:#fff;color:var(--blue);font-weight:800;font-size:13px;padding:3px 8px;border-radius:6px}
+.hdr-name{color:#fff;font-size:15px;font-weight:600}
+.hdr-actions{display:flex;align-items:center;gap:2px}
+.hdr-btn{background:none;border:none;color:#fff;width:44px;height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;opacity:.9}
+.hdr-btn:active{background:rgba(255,255,255,.15)}
+.hdr-btn i{font-size:20px}
+.hdr-btn span{font-size:8px;font-weight:700;letter-spacing:.5px}
+.sbar{background:#fff;border-bottom:var(--border);padding:0 12px;height:36px;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none}
+.sbar::-webkit-scrollbar{display:none}
+.spill{display:flex;align-items:center;gap:5px;padding:0 10px;height:36px;font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;border-right:var(--border);flex-shrink:0}
+.spill:last-child{border-right:none;margin-left:auto}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ok{background:var(--green)}.warn{background:var(--amber)}.err-dot{background:var(--red)}
+.clock{font-size:12px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.nav{background:#fff;border-bottom:var(--border);display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:52px;z-index:150}
+.nav::-webkit-scrollbar{display:none}
+.ntab{flex-shrink:0;padding:0 14px;height:42px;font-size:12px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.ntab i{font-size:14px}
+.ntab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.content{padding:14px 14px 110px;max-width:680px;margin:0 auto}
+.sec{display:none}.sec.on{display:block}
+.lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--faint);margin:0 0 10px}
+.card{background:var(--card);border:var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card.click{cursor:pointer}
+.badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.b-ok{background:#d1fae5;color:#065f46}.b-warn{background:#fef3c7;color:#78350f}.b-err{background:#fee2e2;color:#991b1b}.b-blue{background:var(--blue-l);color:var(--blue)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.qcard{background:var(--card);border:var(--border);border-radius:var(--r);padding:14px;cursor:pointer;box-shadow:var(--shadow)}
+.qcard:active{opacity:.9}
+.qnum{font-size:24px;font-weight:700;line-height:1;margin:6px 0 4px}
+.qlbl{font-size:12px;font-weight:500}
+.qsub{font-size:10px;color:var(--faint);margin-top:2px}
+.te{display:flex;gap:10px;padding-bottom:12px;position:relative}
+.te:not(:last-child)::after{content:'';position:absolute;left:12px;top:26px;bottom:0;width:1px;background:#e2e8f0}
+.te-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;z-index:1}
+.tdok{background:#d1fae5;color:#065f46}.tdwarn{background:#fef3c7;color:#78350f}.tderr{background:#fee2e2;color:#991b1b}
+.te-body{padding-top:3px}
+.te-title{font-size:12px;font-weight:500;margin-bottom:2px}
+.te-meta{font-size:11px;color:var(--faint)}
+.pv{background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--rs);padding:10px 12px;margin-bottom:8px}
+.pv-text{font-size:13px;line-height:1.5;margin-bottom:4px}
+.pv-meta{font-size:10px;color:var(--blue)}
+.pv-empty{text-align:center;padding:20px;font-size:12px;color:var(--faint)}
+.tkt{background:var(--card);border:var(--border);border-radius:var(--r);padding:13px;margin-bottom:9px;box-shadow:var(--shadow);border-left:3px solid var(--faint)}
+.tkt.open{border-left-color:var(--amber)}.tkt.closed{border-left-color:var(--green)}.tkt.crit{border-left-color:var(--red)}
+.tkt-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.tkt-id{font-size:10px;color:var(--faint);font-family:monospace}
+.tkt-s{font-size:10px;background:#f1f5f9;color:var(--muted);padding:2px 7px;border-radius:4px;font-weight:500}
+.tkt-title{font-size:13px;font-weight:500;margin-bottom:4px}
+.tkt-desc{font-size:12px;color:var(--muted);line-height:1.45}
+.tkt-f{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:var(--border)}
+.tkt-time{font-size:11px;color:var(--faint)}
+.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;padding:5px 12px;border-radius:20px;border:var(--border);font-size:11px;font-weight:500;background:var(--card);color:var(--muted);cursor:pointer}
+.fbtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.studio-h{display:flex;align-items:center;gap:7px;margin:16px 0 8px}
+.studio-n{font-size:12px;font-weight:600}
+.devgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.dev{background:var(--card);border:var(--border);border-radius:var(--rs);padding:10px 11px;box-shadow:var(--shadow)}
+.dev-n{font-size:12px;font-weight:500;margin-bottom:2px}
+.dev-m{font-size:10px;color:var(--faint);margin-bottom:5px;font-family:monospace}
+.dev-s{font-size:11px;font-weight:500;display:flex;align-items:center;gap:3px}
+.s-ok{color:var(--green)}.s-warn{color:var(--amber)}.s-err{color:var(--red)}
+.guide{background:var(--card);border:var(--border);border-radius:var(--r);padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:11px;cursor:pointer;box-shadow:var(--shadow)}
+.gico{width:36px;height:36px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px}
+.gi-r{background:#fff1f0;color:var(--red)}.gi-b{background:var(--blue-l);color:var(--blue)}.gi-a{background:#fffbeb;color:var(--amber)}.gi-g{background:#f0fdf4;color:var(--green)}.gi-p{background:#f5f3ff;color:#6d28d9}
+.guide-title{font-size:12px;font-weight:500;margin-bottom:2px}
+.guide-desc{font-size:11px;color:var(--muted);line-height:1.4}
+.g-arr{margin-left:auto;color:var(--faint);font-size:15px;flex-shrink:0}
+.swrap{position:relative;margin-bottom:13px}
+.swrap i.s-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--faint);pointer-events:none}
+.sinput{width:100%;padding:9px 12px 9px 32px;font-size:13px;border:var(--border);border-radius:var(--rs);background:var(--card);color:var(--text);outline:none}
+.sinput:focus{border-color:var(--blue)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end}
+.overlay.on{display:flex}
+.modal{background:var(--card);border-radius:20px 20px 0 0;padding:20px 16px 48px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:14px;border-bottom:var(--border)}
+.modal-title{font-size:15px;font-weight:600}
+.modal-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.modal-close{background:none;border:none;font-size:20px;color:var(--faint);line-height:1;padding:2px;cursor:pointer}
+.fg{margin-bottom:13px}
+.fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:5px;display:block}
+.fi,.fs,.fta{width:100%;padding:9px 11px;font-size:13px;border:var(--border);border-radius:var(--rs);background:#f8fafc;color:var(--text);outline:none}
+.fta{min-height:120px;resize:vertical;line-height:1.5}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--blue);background:#fff}
+.fi.err,.fta.err{border-color:var(--red)}
+.btn-p{width:100%;background:var(--blue);color:#fff;border:none;border-radius:var(--r);padding:14px;font-size:14px;font-weight:600;margin-top:6px;cursor:pointer}
+.btn-p:disabled{opacity:.6;cursor:not-allowed}
+.choices{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.choice{background:#f8fafc;border:var(--border);border-radius:var(--r);padding:14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px}
+.choice:active{background:var(--blue-l);border-color:var(--blue)}
+.cho-ico{width:38px;height:38px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.cho-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.cho-desc{font-size:11px;color:var(--muted)}
+.tarkeys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.tkey{padding:10px;border-radius:var(--rs);border:var(--border);font-size:13px;font-weight:500;background:#f8fafc;color:var(--muted);cursor:pointer}
+.tkey.norm{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+.tkey.tark{border-color:var(--red);background:#fee2e2;color:#991b1b}
+.fabs{position:fixed;bottom:24px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:300}
+.fab{display:flex;align-items:center;gap:8px;padding:14px 22px;border-radius:28px;border:none;font-size:14px;font-weight:600;cursor:pointer;min-height:52px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.fab:active{opacity:.9}
+.fab-main{background:var(--blue);color:#fff}
+.fab-pika{background:#1f2937;color:#fff}
+.fab i{font-size:18px}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:10px 20px;border-radius:24px;font-size:12px;font-weight:500;z-index:600;display:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.reader-body{font-size:13px;color:var(--muted);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.se{background:#0d1926;border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.se-top{background:#0a1520;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e3348}
+.se-name{font-size:13px;font-weight:700;color:#4fc3f7;font-family:monospace}
+.se-clk{font-size:10px;color:#4a6a85;font-family:monospace}
+.se-tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #1e3348}
+.se-tabs::-webkit-scrollbar{display:none}
+.se-tab{flex-shrink:0;padding:8px 13px;font-size:11px;font-weight:600;font-family:monospace;background:none;border:none;color:#4a6a85;border-bottom:2px solid transparent;cursor:pointer}
+.se-tab.on{color:#4fc3f7;border-bottom-color:#4fc3f7}
+.se-sec{display:none}.se-sec.on{display:block}
+.se-tbl{width:100%;border-collapse:collapse;font-family:monospace;font-size:11px}
+.se-tbl th{background:#0a1520;color:#4a6a85;padding:6px 8px;text-align:left;font-weight:500;border-bottom:1px solid #1e3348}
+.se-tbl td{padding:6px 8px;border-bottom:.5px solid #132230;vertical-align:middle;white-space:nowrap}
+.se-dev{color:#e0e8f0;font-weight:700}.se-ip{color:#4a6a85;font-size:10px}
+.ping-ok{color:#22c55e;font-size:15px}.ping-err{color:#ef4444;font-size:15px}
+.cpu-ok{color:#22c55e}.cpu-warn{color:#f59e0b}
+.prog{display:flex;align-items:center;gap:4px;color:#22c55e;font-size:10px;margin-bottom:2px}
+.prog i{font-size:10px}.prog.pe{color:#ef4444}
+.vb{font-size:9px;padding:2px 5px;border-radius:3px;background:#1a2d42;color:#4fc3f7}
+.srow{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:var(--border);cursor:pointer}
+.srow:last-child{border-bottom:none}
+.srow i{font-size:18px;color:var(--blue);width:22px;text-align:center}
+.srow-t{font-size:13px;font-weight:500}
+.srow-s{font-size:11px;color:var(--muted);margin-top:1px}
+.srow-a{margin-left:auto;font-size:18px;color:var(--faint)}
+.srow.logout i,.srow.logout .srow-t{color:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.tv-row{display:flex;gap:10px;padding:9px 12px;border-bottom:var(--border);align-items:flex-start}
+.tv-row:last-child{border-bottom:none}
+.tv-klo{font-size:12px;font-weight:700;color:var(--blue);width:44px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.tv-nimi{font-size:13px;font-weight:500}
+.tv-uutinen{background:var(--blue-l)}
+.tv-uutinen .tv-klo,.tv-uutinen .tv-nimi{color:var(--blue);font-weight:600}
+/* ── OHJEET: tee uusi ohje ─────────────────────────────── */
+.ohje-uusi{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--blue);color:#fff;border:none;border-radius:var(--r);padding:14px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:6px;box-shadow:var(--shadow)}
+.ohje-uusi:active{background:var(--blue-d)}
+.ohje-uusi i{font-size:18px}
+.ohje-vihje-txt{font-size:11px;color:var(--faint);margin:0 2px 16px;line-height:1.45}
+.modal.ohje-full{max-width:720px;margin:0 auto;height:96vh;height:96dvh;max-height:96vh;max-height:96dvh;display:flex;flex-direction:column;padding:18px 16px 0;overflow:hidden}
+.modal.ohje-full .modal-hdr{flex-shrink:0}
+.ohje-body{flex:1;min-height:0;overflow-y:auto;padding-bottom:16px;-webkit-overflow-scrolling:touch}
+.ohje-foot{flex-shrink:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));border-top:var(--border);background:var(--card)}
+.ohje-rivi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ohje-v{background:#f8fafc;border:var(--border);border-radius:var(--r);padding:11px;margin-bottom:10px}
+.ohje-v:focus-within{border-color:var(--blue);background:#fff}
+.ohje-v.rec{border-color:var(--red);background:#fff}
+.ohje-v-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.ohje-n{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ohje-v-h .sp{flex:1}
+.ohje-ib{background:#fff;border:var(--border);border-radius:8px;height:36px;min-width:36px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.ohje-ib i{font-size:17px}
+.ohje-ib.mic.rec{background:#fee2e2;border-color:var(--red);color:#991b1b}
+.ohje-ib.mic.rec i{animation:ohjepulssi 1s infinite}
+.ohje-ib.del{color:var(--red)}
+@keyframes ohjepulssi{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes ohjespin{to{transform:rotate(360deg)}}
+.ohje-spin{display:inline-block;animation:ohjespin 1s linear infinite}
+.ohje-ta{width:100%;min-height:84px;padding:9px 11px;font-size:14px;line-height:1.5;border:var(--border);border-radius:var(--rs);background:#fff;color:var(--text);outline:none;resize:none;overflow:hidden;display:block}
+.ohje-ta:focus{border-color:var(--blue)}
+.ohje-int{font-size:12px;color:var(--blue);font-style:italic;margin-top:4px;word-break:break-word;empty-cells:show}
+.ohje-int:empty{display:none}
+.ohje-kuvat{display:flex;flex-wrap:wrap;gap:8px}
+.ohje-kuvat:not(:empty){margin-top:8px}
+.ohje-kuva{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;background:#e2e8f0;border:var(--border)}
+.ohje-kuva img{width:100%;height:100%;object-fit:cover;display:block}
+.ohje-kuva.lahet img{opacity:.45}
+.ohje-kuva .tila{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ohje-kuva.virhe{border-color:var(--red);cursor:pointer}
+.ohje-kuva.virhe .tila{background:rgba(229,57,53,.6);font-size:10px;font-weight:700;text-align:center;padding:4px;line-height:1.2}
+.ohje-kuva .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ohje-lisaa{width:100%;padding:13px;border:1.5px dashed var(--blue-m);border-radius:var(--r);background:var(--blue-l);color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.ohje-lisaa i{font-size:16px}
+.ohje-linkit{display:flex;justify-content:space-between;margin-top:6px}
+.ohje-linkki{background:none;border:none;color:var(--muted);font-size:12px;padding:6px 2px;cursor:pointer;text-decoration:underline}
+.ohje-linkki.vaara{color:var(--red)}
+.ohje-lv{display:flex;gap:12px;margin-bottom:20px}
+.ohje-lv-n{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ohje-lv-c{flex:1;min-width:0}
+.ohje-lv-t{font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin-bottom:8px}
+.ohje-lv-img{display:block;max-width:100%;border-radius:var(--rs);border:var(--border);margin-bottom:8px}
+.ohje-foot-btns{display:flex;gap:8px}
+.ohje-btn-s{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px;border:var(--border);border-radius:var(--r);background:#fff;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.ohje-btn-s i{font-size:17px}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">YLE</div>
+    <div class="login-title">Käme Hub</div>
+    <div class="login-sub">Yle Uutisstudioiden käyttömestariportaali.<br>Kirjaudu jatkaaksesi.</div>
+    <div id="googleBtn"></div>
+    <div class="login-err" id="loginErr">Paasy estetty - tarkista tili</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-brand">
+      <span class="hdr-logo">YLE</span>
+      <span class="hdr-name">Käme Hub</span>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-btn" onclick="goTab('tv')"><i class="ti ti-broadcast"></i><span>TV1</span></button>
+      <button class="hdr-btn" onclick="goTab('tilannehuone')"><i class="ti ti-activity-heartbeat"></i><span>STATUS</span></button>
+      <button class="hdr-btn" onclick="goTab('maili')"><i class="ti ti-mail"></i><span>MAILI</span></button>
+      <button class="hdr-btn" onclick="goTab('viestit');merkitseViestitLuetuiksi()" style="position:relative">
+        <i class="ti ti-message-2"></i><span>VIESTIT</span>
+        <span id="viestitBadge" style="display:none;position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 3px">0</span>
+      </button>
+      <button class="hdr-btn" onclick="goTab('asetukset')"><i class="ti ti-settings"></i><span>ASET.</span></button>
+    </div>
+  </div>
+
+  <div class="sbar">
+    <div class="spill"><div class="dot ok"></div>Grafiikka</div>
+    <div class="spill"><div class="dot ok"></div>Ääni</div>
+    <div class="spill"><div class="dot ok"></div>Screenit</div>
+    <div class="spill"><div class="dot ok"></div>Mosart</div>
+    <div class="spill"><div class="dot ok"></div>Telemetrics</div>
+    <div class="spill"><i class="ti ti-clock" style="font-size:13px"></i><span class="clock" id="kello">--:--:--</span></div>
+  </div>
+
+  <div class="nav">
+    <button class="ntab on" onclick="goTab('etusivu')"><i class="ti ti-home"></i>Etusivu</button>
+    <button class="ntab" onclick="goTab('raportit')"><i class="ti ti-clipboard-list"></i>Raportit</button>
+    <button class="ntab" onclick="goTab('tiketit')"><i class="ti ti-ticket"></i>Tiketit</button>
+    <button class="ntab" onclick="goTab('laitteet')"><i class="ti ti-device-tv"></i>Laitteet</button>
+    <button class="ntab" onclick="goTab('ohjeet')"><i class="ti ti-book"></i>Ohjeet</button>
+  </div>
+
+  <div class="content">
+
+    <div id="sec-etusivu" class="sec on">
+      <div class="swrap">
+        <i class="ti ti-search s-icon"></i>
+        <input class="sinput" id="hakuInput" placeholder="Hae..." oninput="haku(this.value)">
+      </div>
+      <div id="hakuTulokset" style="display:none;margin-bottom:14px">
+        <p class="lbl" id="hakuLbl">Tulokset</p>
+        <div id="hakuLista"></div>
+        <button onclick="suljeHaku()" style="font-size:12px;color:var(--blue);background:none;border:none;cursor:pointer;margin-top:4px">Sulje haku</button>
+      </div>
+      <div id="etusivuSisalto">
+        <div class="qgrid">
+          <div class="qcard" onclick="goTab('raportit')"><i class="ti ti-clipboard-list" style="font-size:20px;color:var(--blue)"></i><div class="qnum" id="qRaportit">0</div><div class="qlbl">Raporttia</div></div>
+          <div class="qcard" onclick="goTab('tiketit')"><i class="ti ti-alert-triangle" style="font-size:20px;color:var(--amber)"></i><div class="qnum">15</div><div class="qlbl">Tikettia</div></div>
+          <div class="qcard" onclick="goTab('laitteet')"><i class="ti ti-device-tv" style="font-size:20px;color:var(--green)"></i><div class="qnum">5</div><div class="qlbl">Studiota</div></div>
+          <div class="qcard" onclick="goTab('ohjeet')"><i class="ti ti-book" style="font-size:20px;color:#6d28d9"></i><div class="qnum" id="qOhjeet">8</div><div class="qlbl">Ohjetta</div></div>
+        </div>
+        <p class="lbl">Pikaviestikanava</p>
+        <div id="pvLista"><div class="pv-empty" id="pvTyhja">Ei pikaviestiteja</div></div>
+        <p class="lbl" style="margin-top:16px">Viimeisimmat tapahtumat</p>
+        <div id="tapLista"><div class="pv-empty" id="tapTyhja">Ei tapahtumia</div></div>
+      </div>
+    </div>
+
+    <div id="sec-raportit" class="sec">
+      <p class="lbl">Kameraporttien arkisto</p>
+    </div>
+
+    <div id="sec-tiketit" class="sec">
+      <div class="filters">
+        <button class="fbtn on" onclick="filterTkt('kaikki',this)">Kaikki</button>
+        <button class="fbtn" onclick="filterTkt('floor1',this)">Floor 1</button>
+        <button class="fbtn" onclick="filterTkt('cockpit1',this)">Cockpit 1</button>
+        <button class="fbtn" onclick="filterTkt('cockpit2',this)">Cockpit 2</button>
+        <button class="fbtn" onclick="filterTkt('mobilehub',this)">Mobile Hub</button>
+        <button class="fbtn" onclick="filterTkt('relay',this)">Relay</button>
+      </div>
+      <div id="tktLista">
+        <div class="tkt crit" data-s="cockpit1"><div class="tkt-h"><span class="tkt-id">TK-2026-038</span><span class="tkt-s">Cockpit 1/2</span></div><div class="tkt-title">Laajat tietoliikenneongelmat</div><div class="tkt-desc">Palomuuri siirretty varakonesaliin klo 07:00.</div><div class="tkt-f"><span class="tkt-time">28.5.2026</span><span class="badge b-ok">Ratkaistu</span></div></div>
+        <div class="tkt open" data-s="relay"><div class="tkt-h"><span class="tkt-id">TK-2026-037</span><span class="tkt-s">Relay</span></div><div class="tkt-title">VSM-paneelit ja kameroiden yhteydet poikki</div><div class="tkt-desc">RELAY vaati boottauksen.</div><div class="tkt-f"><span class="tkt-time">26.5.2026</span><span class="badge b-ok">Ratkaistu</span></div></div>
+        <div class="tkt open" data-s="cockpit1"><div class="tkt-h"><span class="tkt-id">TK-2026-036</span><span class="tkt-s">Cockpit 1</span></div><div class="tkt-title">EVS ei palautunut MMR-buutin jalkeen</div><div class="tkt-desc">AVAutomation-yhteys katkesi. Serveri buutattiin.</div><div class="tkt-f"><span class="tkt-time">26.5.2026</span><span class="badge b-ok">Ratkaistu</span></div></div>
+        <div class="tkt open" data-s="floor1"><div class="tkt-h"><span class="tkt-id">TK-2026-034</span><span class="tkt-s">Floor 1</span></div><div class="tkt-title">KAM 6 ei siirtynyt paikalleen</div><div class="tkt-desc">Toistuva ongelma.</div><div class="tkt-f"><span class="tkt-time">25.5.2026</span><span class="badge b-warn">Avoin</span></div></div>
+        <div class="tkt open" data-s="floor1"><div class="tkt-h"><span class="tkt-id">TK-2026-033</span><span class="tkt-s">Floor 1</span></div><div class="tkt-title">H-Screen mustaa C-lattialla</div><div class="tkt-desc">Cerebrum Backup-Main siirtymalla korjattavissa.</div><div class="tkt-f"><span class="tkt-time">25.5.2026</span><span class="badge b-warn">Avoin</span></div></div>
+        <div class="tkt open" data-s="cockpit2"><div class="tkt-h"><span class="tkt-id">TK-2026-032</span><span class="tkt-s">Cockpit 2</span></div><div class="tkt-title">Co-pilot KVM-yhteys heikko</div><div class="tkt-desc">KVM-yhteys iNews 3 heikko.</div><div class="tkt-f"><span class="tkt-time">23.5.2026</span><span class="badge b-warn">Avoin</span></div></div>
+        <div class="tkt crit" data-s="mobilehub"><div class="tkt-h"><span class="tkt-id">TK-2026-030</span><span class="tkt-s">Mobile Hub</span></div><div class="tkt-title">NOPSA-katkos - VSM, iNews ja Tieline poikki</div><div class="tkt-desc">Klo 22:40 ulkolahetyksen aikana.</div><div class="tkt-f"><span class="tkt-time">18.5.2026</span><span class="badge b-ok">Ratkaistu</span></div></div>
+        <div class="tkt open" data-s="relay"><div class="tkt-h"><span class="tkt-id">TK-2026-027</span><span class="tkt-s">Relay</span></div><div class="tkt-title">Cerebrum 2 - MADI-linjat eivat toimi</div><div class="tkt-desc">Kierretty SUO3:n kautta.</div><div class="tkt-f"><span class="tkt-time">29.4.2026</span><span class="badge b-warn">Avoin</span></div></div>
+      </div>
+    </div>
+
+    <div id="sec-laitteet" class="sec">
+      <!-- PAIKALLINEN OHJAUS -->
+      <p class="lbl">🖥️ Paikallinen ohjaus – testimoodi</p>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">
+          Palvelin: <span id="palvelinIp" style="font-family:monospace;color:var(--blue)">192.168.1.113:9090</span>
+          <span id="palvelinStatus" style="margin-left:8px;font-size:10px">●</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button onclick="ohjaaLaite('/avaa-laskin')" style="padding:12px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--rs);font-size:12px;font-weight:500;color:var(--blue);cursor:pointer">
+            <i class="ti ti-calculator" style="display:block;font-size:20px;margin-bottom:4px"></i>
+            Avaa Laskin
+          </button>
+          <button onclick="ohjaaLaite('/avaa-safari')" style="padding:12px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--rs);font-size:12px;font-weight:500;color:var(--blue);cursor:pointer">
+            <i class="ti ti-browser" style="display:block;font-size:20px;margin-bottom:4px"></i>
+            Avaa Safari
+          </button>
+          <button onclick="ohjaaLaite('/sulje-safari')" style="padding:12px;background:#fee2e2;border:1px solid #fca5a5;border-radius:var(--rs);font-size:12px;font-weight:500;color:var(--red);cursor:pointer">
+            <i class="ti ti-browser-off" style="display:block;font-size:20px;margin-bottom:4px"></i>
+            Sulje Safari
+          </button>
+          <button onclick="tarkistaPalvelin()" style="padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--rs);font-size:12px;font-weight:500;color:var(--green);cursor:pointer">
+            <i class="ti ti-heartbeat" style="display:block;font-size:20px;margin-bottom:4px"></i>
+            Tarkista status
+          </button>
+        </div>
+      </div>
+      <div class="studio-h"><div class="dot ok"></div><span class="studio-n">Floor 1</span></div>
+      <div class="devgrid">
+        <div class="dev"><div class="dev-n">Telemetrics</div><div class="dev-m">Kamera-automaatio</div><div class="dev-s s-warn"><i class="ti ti-alert-triangle"></i>Tiketteja</div></div>
+        <div class="dev"><div class="dev-n">Mosart</div><div class="dev-m">Lahetysautomaatio</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+        <div class="dev"><div class="dev-n">Cerebrum</div><div class="dev-m">Signaalireititys</div><div class="dev-s s-warn"><i class="ti ti-alert-triangle"></i>Seuranta</div></div>
+        <div class="dev"><div class="dev-n">H-Screen</div><div class="dev-m">LED-taustaseina</div><div class="dev-s s-warn"><i class="ti ti-alert-triangle"></i>Tiketti</div></div>
+      </div>
+      <div class="studio-h"><div class="dot warn"></div><span class="studio-n">Cockpit 1</span></div>
+      <div class="devgrid">
+        <div class="dev"><div class="dev-n">Mosart</div><div class="dev-m">Server + GUI</div><div class="dev-s s-warn"><i class="ti ti-alert-triangle"></i>Seuranta</div></div>
+        <div class="dev"><div class="dev-n">EVS</div><div class="dev-m">Videopalvelin</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+        <div class="dev"><div class="dev-n">MMR</div><div class="dev-m">Mediareititys</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+        <div class="dev"><div class="dev-n">DENG</div><div class="dev-m">Grafiikkamoottori</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+      </div>
+      <div class="studio-h"><div class="dot ok"></div><span class="studio-n">Cockpit 2</span></div>
+      <div class="devgrid">
+        <div class="dev"><div class="dev-n">Mosart GUI</div><div class="dev-m">Ajolista-UI</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+        <div class="dev"><div class="dev-n">Co-Pilot/KVM</div><div class="dev-m">iNews 3</div><div class="dev-s s-warn"><i class="ti ti-alert-triangle"></i>Tiketti</div></div>
+      </div>
+      <div class="studio-h"><div class="dot ok"></div><span class="studio-n">Mobile Hub</span></div>
+      <div class="devgrid">
+        <div class="dev"><div class="dev-n">VSM</div><div class="dev-m">Signaalinohj.</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+        <div class="dev"><div class="dev-n">Live-U Central</div><div class="dev-m">Mobiiliyhteys</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+        <div class="dev"><div class="dev-n">Tieline</div><div class="dev-m">Aaanilinkit</div><div class="dev-s s-ok"><i class="ti ti-check"></i>Toimii</div></div>
+      </div>
+      <div class="studio-h"><div class="dot warn"></div><span class="studio-n">Relay</span></div>
+      <div class="devgrid">
+        <div class="dev"><div class="dev-n">VSM</div><div class="dev-m">Paneeliohjaus</div><div class="dev-s s-warn"><i class="ti ti-alert-triangle"></i>Tiketti</div></div>
+        <div class="dev"><div class="dev-n">Cerebrum 2</div><div class="dev-m">MADI-linjat</div><div class="dev-s s-warn"><i class="ti ti-alert-triangle"></i>Avoin</div></div>
+      </div>
+    </div>
+
+    <div id="sec-ohjeet" class="sec">
+      <button class="ohje-uusi" id="ohjeUusiBtn" onclick="avaaOhjeEditori()"><i class="ti ti-microphone"></i><span id="ohjeUusiTxt">Tee uusi ohje</span></button>
+      <p class="ohje-vihje-txt">Kirjoita tai sanele ohje vaihe vaiheelta ja lisää kuvat sitä mukaa. Tallentuu Driveen.</p>
+      <p class="lbl">Kriittiset</p>
+      <div id="ohjeLista-kriittinen"></div>
+      <div class="guide"><div class="gico gi-r"><i class="ti ti-alert-triangle"></i></div><div><div class="guide-title">EVS ei palaudu MMR-buutin jalkeen</div><div class="guide-desc">AVAutomation-yhteyden palautus</div></div><i class="ti ti-chevron-right g-arr"></i></div>
+      <div class="guide"><div class="gico gi-r"><i class="ti ti-device-tv-off"></i></div><div><div class="guide-title">H-Screen mustana</div><div class="guide-desc">Cerebrum Backup-Main, Novastar-palautus</div></div><i class="ti ti-chevron-right g-arr"></i></div>
+      <div class="guide"><div class="gico gi-r"><i class="ti ti-wifi-off"></i></div><div><div class="guide-title">NOPSA-katkos</div><div class="guide-desc">Varayhteydet, palomuurin siirto</div></div><i class="ti ti-chevron-right g-arr"></i></div>
+      <p class="lbl">Laitteiden ohjeet</p>
+      <div id="ohjeLista-laite"></div>
+      <div class="guide"><div class="gico gi-b"><i class="ti ti-device-tv"></i></div><div><div class="guide-title">Mosart - buuttijärjestys</div><div class="guide-desc">Server, GUI, AVAutomation</div></div><i class="ti ti-chevron-right g-arr"></i></div>
+      <div class="guide"><div class="gico gi-b"><i class="ti ti-vector-triangle"></i></div><div><div class="guide-title">Telemetrics - palautus</div><div class="guide-desc">Positio-ongelmat, räkkibuutti</div></div><i class="ti ti-chevron-right g-arr"></i></div>
+      <div class="guide"><div class="gico gi-a"><i class="ti ti-cpu"></i></div><div><div class="guide-title">Cerebrum - Backup/Main-vaihto</div><div class="guide-desc">MADI-linjat, signaalireititys</div></div><i class="ti ti-chevron-right g-arr"></i></div>
+      <p class="lbl" id="ohjeYleisetLbl" style="display:none">Yleiset ohjeet</p>
+      <div id="ohjeLista-yleinen"></div>
+    </div>
+
+    <div id="sec-maili" class="sec">
+      <p class="lbl">Laheta sahkoposti</p>
+      <div class="card">
+        <div class="fg"><label class="fl">Vastaanottaja</label><input type="email" class="fi" id="mailiTo" placeholder="vastaanottaja@yle.fi"></div>
+        <div class="fg"><label class="fl">Aihe</label><input type="text" class="fi" id="mailiAihe" placeholder="Viestin aihe"></div>
+        <div class="fg"><label class="fl">Viesti</label><textarea class="fta" id="mailiViesti" style="min-height:140px" placeholder="Kirjoita viesti..."></textarea></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl">Allekirjoitus (esikatselu)</label><div id="mailiAlk" style="font-size:12px;color:var(--muted);background:#f8fafc;border:var(--border);border-radius:var(--rs);padding:9px;white-space:pre-wrap">-</div></div>
+        <button class="btn-p" id="mailiBtn" onclick="lahetaMaili()" style="margin-top:14px"><i class="ti ti-send" style="margin-right:6px"></i>Laheta sahkoposti</button>
+      </div>
+      <p class="lbl" style="margin-top:18px">Viimeisimmat lahetetyt</p>
+      <div id="mailiHistoria"><div class="pv-empty" id="mailiTyhja">Ei lahetetty viela</div></div>
+    </div>
+
+    <div id="sec-tv" class="sec">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div><p class="lbl" style="margin:0">Yle TV1</p><div style="font-size:11px;color:var(--muted);margin-top:3px" id="tvPvm"></div></div>
+        <span class="badge b-err" style="display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:var(--red);display:inline-block;animation:pulse 1.5s infinite"></span>LIVE</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <a href="https://areena.yle.fi/tv/suorat/yle-tv1" target="_blank" style="text-decoration:none"><div class="card" style="text-align:center;padding:16px 12px;cursor:pointer"><i class="ti ti-player-play" style="font-size:22px;color:var(--red);display:block;margin-bottom:6px"></i><div style="font-size:12px;font-weight:600">Katso TV1 LIVE</div></div></a>
+        <a href="https://www.telsu.fi/yle1" target="_blank" style="text-decoration:none"><div class="card" style="text-align:center;padding:16px 12px;cursor:pointer"><i class="ti ti-calendar" style="font-size:22px;color:var(--blue);display:block;margin-bottom:6px"></i><div style="font-size:12px;font-weight:600">Ohjelmaopas</div></div></a>
+      </div>
+      <p class="lbl">Tarkeimmat lahetykset</p>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="tv-row tv-uutinen"><div class="tv-klo">09:00</div><div><div class="tv-nimi">Yle Uutiset 9.00 <span class="badge b-blue" style="font-size:9px;margin-left:4px">TARKEA</span></div></div></div>
+        <div class="tv-row"><div class="tv-klo">13:00</div><div><div class="tv-nimi">Yle Uutiset 13.00</div></div></div>
+        <div class="tv-row tv-uutinen"><div class="tv-klo">18:00</div><div><div class="tv-nimi">Yle Uutiset 18.00 <span class="badge b-blue" style="font-size:9px;margin-left:4px">TARKEA</span></div></div></div>
+        <div class="tv-row tv-uutinen"><div class="tv-klo">20:30</div><div><div class="tv-nimi">Yle Uutiset 20.30 <span class="badge b-blue" style="font-size:9px;margin-left:4px">TARKEA</span></div></div></div>
+        <div class="tv-row"><div class="tv-klo">21:05</div><div><div class="tv-nimi">A-studio</div></div></div>
+      </div>
+    </div>
+
+    <div id="sec-tilannehuone" class="sec">
+      <div class="se">
+        <div class="se-top"><span class="se-name">StatusElf</span><span class="se-clk" id="seClock">-</span></div>
+        <div class="se-tabs">
+          <button class="se-tab on" onclick="seTab('grafiikka',this)">Grafiikka</button>
+          <button class="se-tab" onclick="seTab('lawo',this)">Lawo</button>
+          <button class="se-tab" onclick="seTab('novastar',this)">Novastar</button>
+          <button class="se-tab" onclick="seTab('mosart',this)">Mosart</button>
+        </div>
+        <div id="se-grafiikka" class="se-sec on"><table class="se-tbl"><thead><tr><th>Ver</th><th>Name</th><th>Ping</th><th>CPU</th><th>Programs</th></tr></thead><tbody>
+          <tr><td><span class="vb">v1.4.4</span></td><td><div class="se-dev">GFX-SERVER-01</div><div class="se-ip">x.x.x.11</div></td><td><span class="ping-ok">&#9679;</span></td><td class="cpu-ok">0%</td><td><div class="prog"><i class="ti ti-circle-check"></i>DSK Engine</div></td></tr>
+          <tr><td><span class="vb">v1.4.4</span></td><td><div class="se-dev">GFX-SERVER-02</div><div class="se-ip">x.x.x.12</div></td><td><span class="ping-ok">&#9679;</span></td><td class="cpu-ok">0%</td><td><div class="prog"><i class="ti ti-circle-check"></i>DVE Engine</div></td></tr>
+          <tr><td><span class="vb">v1.4.3</span></td><td><div class="se-dev">GFX-CW1</div><div class="se-ip">x.x.x.19</div></td><td><span class="ping-ok">&#9679;</span></td><td class="cpu-ok">4%</td><td><div class="prog"><i class="ti ti-circle-check"></i>C-WALL Engine</div></td></tr>
+        </tbody></table></div>
+        <div id="se-lawo" class="se-sec"><table class="se-tbl"><thead><tr><th>Ver</th><th>Name</th><th>Ping</th><th>CPU</th><th>Programs</th></tr></thead><tbody>
+          <tr><td><span class="vb">v1.4.4</span></td><td><div class="se-dev">AUDIO-SERVER-01</div><div class="se-ip">x.x.x.31</div></td><td><span class="ping-ok">&#9679;</span></td><td class="cpu-ok">2%</td><td><div class="prog"><i class="ti ti-circle-check"></i>Lawo Agent</div></td></tr>
+        </tbody></table></div>
+        <div id="se-novastar" class="se-sec"><table class="se-tbl"><thead><tr><th>Ver</th><th>Name</th><th>Ping</th><th>CPU</th><th>Programs</th></tr></thead><tbody>
+          <tr><td><span class="vb">v1.4.3</span></td><td><div class="se-dev">LED-SERVER-01</div><div class="se-ip">x.x.x.41</div></td><td><span class="ping-ok">&#9679;</span></td><td class="cpu-ok">5%</td><td><div class="prog"><i class="ti ti-circle-check"></i>NovaLCT</div></td></tr>
+          <tr><td><span class="vb">v1.4.3</span></td><td><div class="se-dev">LED-SERVER-03</div><div class="se-ip">x.x.x.43</div></td><td><span class="ping-err">&#9679;</span></td><td>-</td><td><div class="prog pe"><i class="ti ti-circle-x"></i>Ei yhteytta</div></td></tr>
+        </tbody></table></div>
+        <div id="se-mosart" class="se-sec"><table class="se-tbl"><thead><tr><th>Ver</th><th>Name</th><th>Ping</th><th>CPU</th><th>Programs</th></tr></thead><tbody>
+          <tr><td><span class="vb">v1.4.4</span></td><td><div class="se-dev">AUTO-SERVER-01</div><div class="se-ip">x.x.x.51</div></td><td><span class="ping-ok">&#9679;</span></td><td class="cpu-ok">8%</td><td><div class="prog"><i class="ti ti-circle-check"></i>Mosart Server</div></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+
+    <div id="sec-asetukset" class="sec">
+      <p class="lbl">Profiili</p>
+      <div class="card" id="profiiliInfo" style="font-size:13px;color:var(--muted);margin-bottom:14px">Kirjautunut: -</div>
+      <p class="lbl">Omat tiedot</p>
+      <div class="card" style="margin-bottom:14px">
+        <div class="fg"><label class="fl">Etunimi</label><input type="text" class="fi" id="otEtu" placeholder="Etunimi"></div>
+        <div class="fg"><label class="fl">Sukunimi</label><input type="text" class="fi" id="otSuku" placeholder="Sukunimi"></div>
+        <div class="fg"><label class="fl">Sahkoposti</label><input type="email" class="fi" id="otMaili" placeholder="etunimi@gmail.com"></div>
+        <div class="fg"><label class="fl">Puhelin</label><input type="tel" class="fi" id="otPuh" placeholder="+358 40 123 4567"></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl">Sahkopostin allekirjoitus</label><textarea class="fta" id="otAlk" style="min-height:80px" placeholder="Etunimi Sukunimi&#10;Kayttomestari, Yle Uutisstudiot&#10;p. +358 40 123 4567"></textarea></div>
+        <button class="btn-p" onclick="tallennaOmatTiedot()">Tallenna tiedot</button>
+      </div>
+      <p class="lbl">Toiminnot</p>
+      <div class="card">
+        <div class="srow"><i class="ti ti-book"></i><div><div class="srow-t">Ohje</div><div class="srow-s">Kayttohjeet</div></div><i class="ti ti-chevron-right srow-a"></i></div>
+        <div class="srow logout" onclick="kirjauduUlos()"><i class="ti ti-logout"></i><div><div class="srow-t">Kirjaudu ulos</div></div></div>
+      </div>
+    </div>
+
+  </div>
+
+    <div id="sec-viestit" class="sec">
+      <p class="lbl">Lähetä viesti käyttäjälle</p>
+      <div class="card" style="margin-bottom:16px">
+        <div class="fg">
+          <label class="fl">Vastaanottaja</label>
+          <select class="fs" id="viestiTo">
+            <option value="">Valitse vastaanottaja...</option>
+            <option value="jamamusiikki@gmail.com">jamamusiikki@gmail.com</option>
+            <option value="kayttomestarit@gmail.com">kayttomestarit@gmail.com</option>
+          </select>
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label class="fl">Viesti</label>
+          <textarea class="fta" id="viestiTeksti" style="min-height:80px" placeholder="Kirjoita viesti..."></textarea>
+        </div>
+        <button class="btn-p" id="viestiBtn" onclick="lahetaSisainenViesti()" style="margin-top:12px">
+          <i class="ti ti-send" style="margin-right:6px"></i>Lähetä viesti
+        </button>
+      </div>
+      <p class="lbl">Saapuneet viestit</p>
+      <div id="viestiLista"><div class="pv-empty" id="viestiTyhja">Ei viestejä</div></div>
+      <p class="lbl" style="margin-top:16px">Lähetetyt</p>
+      <div id="viestiLahetetyt"><div class="pv-empty">Ei lähetettyjä</div></div>
+    </div>
+
+    <div class="fabs">
+    <button class="fab fab-pika" onclick="openModal('pvModal')"><i class="ti ti-message-circle"></i>Pikaviesti</button>
+    <button class="fab fab-main" onclick="openModal('tyyppiModal')"><i class="ti ti-plus"></i>Uusi raportti</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="tyyppiModal" onclick="if(event.target===this)closeModal('tyyppiModal')">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title">Mita luodaan?</div><button class="modal-close" onclick="closeModal('tyyppiModal')"><i class="ti ti-x"></i></button></div>
+    <div class="choices">
+      <button class="choice" onclick="closeModal('tyyppiModal');openKamera()"><div class="cho-ico" style="background:var(--blue-l);color:var(--blue)"><i class="ti ti-clipboard-list"></i></div><div><div class="cho-title">Kameraportti</div><div class="cho-desc">Automaattinen otsikko</div></div></button>
+      <button class="choice" onclick="closeModal('tyyppiModal');openHuomio()"><div class="cho-ico" style="background:#fffbeb;color:var(--amber)"><i class="ti ti-alert-circle"></i></div><div><div class="cho-title">Uusi huomio</div><div class="cho-desc">Studio, tarkeus ja teksti</div></div></button>
+      <button class="choice" onclick="closeModal('tyyppiModal');openModal('pvModal')"><div class="cho-ico" style="background:#f0fdf4;color:var(--green)"><i class="ti ti-message-circle"></i></div><div><div class="cho-title">Pikaviesti</div><div class="cho-desc">Lyhyt tiedote etusivulle</div></div></button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="kameraModal" onclick="if(event.target===this)closeModal('kameraModal')">
+  <div class="modal">
+    <div class="modal-hdr"><div><div class="modal-title">Kameraportti</div><div class="modal-sub" id="kameraOtsikko" style="color:var(--blue);font-weight:700;font-family:monospace;font-size:11px"></div></div><button class="modal-close" onclick="closeModal('kameraModal')"><i class="ti ti-x"></i></button></div>
+    <div class="fg"><label class="fl">Sisalto</label><textarea class="fta" id="kameraTeksti" style="min-height:140px" placeholder="- Mita tapahtui?&#10;- Milloin?&#10;- Miten ratkaistiin?"></textarea></div>
+    <div class="fg"><label class="fl">Kuva (valinnainen)</label><input type="file" id="kameraKuva" accept="image/*" capture="environment" style="display:none" onchange="naytaEsikatselu(this,'kameraEsik')"><button type="button" onclick="document.getElementById('kameraKuva').click()" style="display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:var(--rs);border:var(--border);background:#f8fafc;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer"><i class="ti ti-camera" style="font-size:16px"></i>Ota kuva / valitse</button><div id="kameraEsik" style="display:none;margin-top:8px"><img id="kameraEsikKuva" style="max-width:100%;border-radius:var(--rs);max-height:200px;object-fit:cover"><button type="button" onclick="poistaKuva('kameraKuva','kameraEsik')" style="display:block;margin-top:5px;font-size:11px;color:var(--red);background:none;border:none;cursor:pointer"><i class="ti ti-x"></i> Poista</button></div></div>
+    <button class="btn-p" id="kameraBtn" onclick="submitKamera()">Laheta kameraportti</button>
+  </div>
+</div>
+
+<div class="overlay" id="huomioModal" onclick="if(event.target===this)closeModal('huomioModal')">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title">Uusi huomio</div><button class="modal-close" onclick="closeModal('huomioModal')"><i class="ti ti-x"></i></button></div>
+    <div class="fg"><label class="fl">Studio</label><select class="fs" id="huomioStudio"><option>Floor 1</option><option>Cockpit 1</option><option>Cockpit 2</option><option>Mobile Hub</option><option>Relay</option><option>Kaikki</option></select></div>
+    <div class="fg"><label class="fl">Tarkeus</label><div class="tarkeys"><button class="tkey norm" id="tnNorm" onclick="setTarkeys('normaali')">Normaali</button><button class="tkey" id="tnTark" onclick="setTarkeys('tarkea')">Tarkea</button></div></div>
+    <div class="fg"><label class="fl">Sisalto</label><textarea class="fta" id="huomioTeksti" style="min-height:90px" placeholder="Kirjoita huomio..."></textarea></div>
+    <div class="fg"><label class="fl">Kuva (valinnainen)</label><input type="file" id="huomioKuva" accept="image/*" capture="environment" style="display:none" onchange="naytaEsikatselu(this,'huomioEsik')"><button type="button" onclick="document.getElementById('huomioKuva').click()" style="display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:var(--rs);border:var(--border);background:#f8fafc;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer"><i class="ti ti-camera" style="font-size:16px"></i>Ota kuva / valitse</button><div id="huomioEsik" style="display:none;margin-top:8px"><img id="huomioEsikKuva" style="max-width:100%;border-radius:var(--rs);max-height:200px;object-fit:cover"><button type="button" onclick="poistaKuva('huomioKuva','huomioEsik')" style="display:block;margin-top:5px;font-size:11px;color:var(--red);background:none;border:none;cursor:pointer"><i class="ti ti-x"></i> Poista</button></div></div>
+    <button class="btn-p" id="huomioBtn" onclick="submitHuomio()">Tallenna huomio</button>
+  </div>
+</div>
+
+<div class="overlay" id="pvModal" onclick="if(event.target===this)closeModal('pvModal')">
+  <div class="modal">
+    <div class="modal-hdr"><div><div class="modal-title">Pikaviesti</div><div class="modal-sub">Nakyy etusivulla kaikille heti</div></div><button class="modal-close" onclick="closeModal('pvModal')"><i class="ti ti-x"></i></button></div>
+    <div class="fg"><textarea class="fta" id="pvTeksti" style="min-height:100px" placeholder="Kirjoita lyhyt tiedote..."></textarea></div>
+    <button class="btn-p" onclick="submitPv()">Laheta pikaviesti</button>
+  </div>
+</div>
+
+<div class="overlay" id="ohjeEditoriModal">
+  <div class="modal ohje-full">
+    <div class="modal-hdr">
+      <div><div class="modal-title" id="ohjeEdTitle">Tee uusi ohje</div><div class="modal-sub" id="ohjeEdSub">Kirjoita tai sanele. Lisää kuvat sitä mukaa.</div></div>
+      <button class="modal-close" onclick="ohjeSuljeEditori()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="ohje-body">
+      <div class="fg"><label class="fl">Otsikko</label><input type="text" class="fi" id="ohjeOtsikko" maxlength="120" placeholder="esim. Mosart-buutti kylmästä" oninput="ohjeKentta()"></div>
+      <div class="ohje-rivi">
+        <div class="fg"><label class="fl">Tyyppi</label><select class="fs" id="ohjeKategoria" onchange="ohjeKentta()"><option value="kriittinen">Kriittinen</option><option value="laite" selected>Laitteen ohje</option><option value="yleinen">Yleinen</option></select></div>
+        <div class="fg"><label class="fl">Laite / studio</label><input type="text" class="fi" id="ohjeLaite" maxlength="80" placeholder="esim. Mosart" oninput="ohjeKentta()"></div>
+      </div>
+      <p class="lbl" style="margin-top:4px">Vaiheet</p>
+      <div id="ohjeVaiheet"></div>
+      <button type="button" class="ohje-lisaa" id="ohjeLisaaBtn" onclick="ohjeLisaaVaihe()"><i class="ti ti-plus"></i>Lisää vaihe</button>
+      <p class="ohje-vihje-txt" style="margin:12px 2px 0">Sanelu: paina <b>Sanele</b> ja puhu. Jos nappia ei näy, käytä puhelimen näppäimistön mikrofonia. Yhteen vaiheeseen voi lisätä useita kuvia.</p>
+    </div>
+    <div class="ohje-foot">
+      <button class="btn-p" id="ohjeTallennaBtn" onclick="ohjeTallenna()" style="margin-top:0"><i class="ti ti-device-floppy" style="margin-right:6px"></i>Tallenna Driveen</button>
+      <div class="ohje-linkit"><button type="button" class="ohje-linkki" id="ohjeAlustaBtn" onclick="ohjeAloitaAlusta()">Aloita alusta</button><button type="button" class="ohje-linkki vaara" id="ohjePoistaBtn" onclick="ohjePoista()" style="display:none">Poista ohje</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ohjeLukijaModal" onclick="if(event.target===this)closeModal('ohjeLukijaModal')">
+  <div class="modal ohje-full">
+    <div class="modal-hdr"><div><div class="modal-title" id="ohjeLTitle"></div><div class="modal-sub" id="ohjeLSub"></div></div><button class="modal-close" onclick="closeModal('ohjeLukijaModal')"><i class="ti ti-x"></i></button></div>
+    <div class="ohje-body" id="ohjeLBody"></div>
+    <div class="ohje-foot" id="ohjeLFoot"></div>
+  </div>
+</div>
+
+<input type="file" id="ohjeKuvaInput" accept="image/*" multiple style="display:none" onchange="ohjeKuvaValittu(this)">
+
+<div class="overlay" id="readerModal" onclick="if(event.target===this)closeModal('readerModal')">
+  <div class="modal">
+    <div class="modal-hdr"><div><div class="modal-title" id="readerTitle"></div><div class="modal-sub" id="readerSub"></div></div><button class="modal-close" onclick="closeModal('readerModal')"><i class="ti ti-x"></i></button></div>
+    <div id="readerKuva" style="display:none;margin-bottom:12px"></div>
+    <div class="reader-body" id="readerBody"></div>
+  </div>
+</div>
+
+<script>
+var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyrlPRUTwdKdj6OViD-FXmwOC_v74Ep9NIP6Kvcq_x8qrNkRQFsIBB_LN56-j7oAxoM0Q/exec';
+var SALLITUT    = ['jamamusiikki@gmail.com','kayttomestarit@gmail.com'];
+var CLIENT_ID   = '447341404823-nqct2pkn794egcdujno6m1b3o5cdlm55.apps.googleusercontent.com';
+var LS_RAP = 'kh_raportit';
+var LS_PV  = 'kh_pikaviestit';
+var LS_TAP = 'kh_tapahtumat';
+
+// KELLO
+setInterval(function() {
+  var t = new Date().toTimeString().slice(0,8);
+  var k = document.getElementById('kello'); if(k) k.textContent = t;
+  var s = document.getElementById('seClock'); if(s) s.textContent = 'Paivitetty: ' + t;
+}, 1000);
+
+// TABS
+var TABS = ['etusivu','raportit','tiketit','laitteet','ohjeet','maili','viestit','tv','tilannehuone','asetukset'];
+function goTab(id) {
+  TABS.forEach(function(t) {
+    var el = document.getElementById('sec-'+t);
+    if(el) el.className = 'sec' + (t===id ? ' on' : '');
+  });
+  var navTabs = ['etusivu','raportit','tiketit','laitteet','ohjeet'];
+  document.querySelectorAll('.ntab').forEach(function(b,i) {
+    b.classList.toggle('on', navTabs[i]===id);
+  });
+  if(id==='asetukset') laadaAsetukset();
+  if(id==='maili') paivitaMailiAlk();
+  if(id==='ohjeet') haeOhjeet();
+  if(id==='viestit') haeKayttajatValikkoon();
+  if(id==='tv') {
+    var n = new Date();
+    var vp = ['sunnuntai','maanantai','tiistai','keskiviikko','torstai','perjantai','lauantai'];
+    var kk = ['tammikuuta','helmikuuta','maaliskuuta','huhtikuuta','toukokuuta','kesak','heinak','elokuuta','syyskuuta','lokakuuta','marraskuuta','joulukuuta'];
+    var el = document.getElementById('tvPvm');
+    if(el) el.textContent = vp[n.getDay()] + ' ' + n.getDate() + '. ' + kk[n.getMonth()] + ' ' + n.getFullYear();
+  }
+  window.scrollTo(0,0);
+}
+
+// MODAL
+function openModal(id) { document.getElementById(id).classList.add('on'); }
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+
+function openKamera() {
+  var n = new Date();
+  var p = n.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric',year:'numeric'});
+  var h = n.getHours();
+  var v = h<12?'Aamu':h<17?'Paiva':'Ilta';
+  document.getElementById('kameraOtsikko').textContent = 'KAMERAPORTTI ' + p + ' ' + v;
+  var u = getUser();
+  var ta = document.getElementById('kameraTeksti');
+  ta.value = '\n\n- ' + (u.name||u.email||'Kayttomestari');
+  ta.classList.remove('err');
+  setTimeout(function() { ta.focus(); ta.setSelectionRange(0,0); ta.scrollTop=0; }, 100);
+  openModal('kameraModal');
+}
+
+function openHuomio() {
+  var u = getUser();
+  var ta = document.getElementById('huomioTeksti');
+  ta.value = '\n\n- ' + (u.name||u.email||'Kayttomestari');
+  ta.classList.remove('err');
+  setTarkeys('normaali');
+  setTimeout(function() { ta.focus(); ta.setSelectionRange(0,0); ta.scrollTop=0; }, 100);
+  openModal('huomioModal');
+}
+
+// TARKEYS
+var tarkeys = 'normaali';
+function setTarkeys(v) {
+  tarkeys = v;
+  document.getElementById('tnNorm').className = 'tkey' + (v==='normaali'?' norm':'');
+  document.getElementById('tnTark').className = 'tkey' + (v==='tarkea'?' tark':'');
+}
+
+// TOAST
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(function() { t.style.display='none'; }, 2800);
+}
+
+// LOCALSTORAGE
+function lsGet(key) { try { return JSON.parse(localStorage.getItem(key)||'[]'); } catch(e) { return []; } }
+function lsSet(key,val) { try { localStorage.setItem(key,JSON.stringify(val)); } catch(e) {} }
+
+// KUVA
+function naytaEsikatselu(input, esiId) {
+  var file = input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var div = document.getElementById(esiId);
+    var img = document.getElementById(esiId+'Kuva');
+    if(div && img) { img.src = e.target.result; div.style.display='block'; }
+  };
+  reader.readAsDataURL(file);
+}
+function poistaKuva(inputId, esiId) {
+  var input = document.getElementById(inputId);
+  if(input) input.value = '';
+  var div = document.getElementById(esiId);
+  if(div) div.style.display = 'none';
+}
+function lahetaKuvaDriveen(inputId, tekija) {
+  return new Promise(function(resolve) {
+    var input = document.getElementById(inputId);
+    if(!input || !input.files || !input.files[0]) { resolve(null); return; }
+    var file = input.files[0];
+    var img = new Image();
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      img.onload = function() {
+        var maxW = 800;
+        var ratio = Math.min(1, maxW/img.width);
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width*ratio);
+        canvas.height = Math.round(img.height*ratio);
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        var base64 = canvas.toDataURL('image/jpeg',0.7);
+        fetch(WEB_APP_URL, {
+          method:'POST',
+          headers:{'Content-Type':'text/plain'},
+          body:JSON.stringify({action:'tallennaKuvaDriveen',kuva:base64,nimi:file.name,tekija:tekija||'Kayttomestari'})
+        }).then(function(r){return r.json();}).then(function(data) {
+          resolve(data.ok && data.url2 ? data.url2 : (data.url || base64));
+        }).catch(function() { resolve(base64); });
+      };
+      img.onerror = function() { resolve(null); };
+      img.src = e.target.result;
+    };
+    reader.onerror = function() { resolve(null); };
+    reader.readAsDataURL(file);
+  });
+}
+
+// TAPAHTUMAT
+function lisaaTap(otsikko, meta, tyyppi, tallenna, sisalto) {
+  if(tallenna) {
+    var l = lsGet(LS_TAP);
+    l.unshift({otsikko:otsikko,meta:meta,tyyppi:tyyppi,sisalto:sisalto||'',ts:Date.now()});
+    lsSet(LS_TAP, l.slice(0,50));
+  }
+  var lista = document.getElementById('tapLista');
+  if(!lista) return;
+  var tyhja = document.getElementById('tapTyhja');
+  if(tyhja) tyhja.remove();
+  var el = document.createElement('div');
+  el.className = 'te' + (sisalto ? ' click' : '');
+  if(sisalto) { el.style.cursor='pointer'; var _ot=otsikko,_m=meta,_s=sisalto; el.onclick=function(){avaaReader(_ot,_m,_s,'');}; }
+  var dc = tyyppi==='ok'?'tdok':tyyppi==='err'?'tderr':'tdwarn';
+  var ic = tyyppi==='ok'?'ti-check':tyyppi==='err'?'ti-x':'ti-alert-triangle';
+  el.innerHTML = '<div class="te-dot '+dc+'"><i class="ti '+ic+'"></i></div><div class="te-body"><div class="te-title">'+otsikko+'</div><div class="te-meta">'+meta+(sisalto?' <span style="color:var(--blue);font-size:10px">lue lisaa</span>':'')+'</div></div>';
+  lista.insertBefore(el, lista.firstChild);
+}
+
+// PIKAVIESTIT
+function lisaaPv(v, tallenna) {
+  if(tallenna) {
+    var l = lsGet(LS_PV);
+    if(!l.find(function(x){return x.id===v.id;})) { l.unshift(v); lsSet(LS_PV,l.slice(0,50)); }
+  }
+  var lista = document.getElementById('pvLista');
+  if(!lista) return;
+  var tyhja = document.getElementById('pvTyhja');
+  if(tyhja) tyhja.remove();
+  if(document.querySelector('[data-pvid="'+v.id+'"]')) return;
+  var el = document.createElement('div');
+  el.className = 'pv'; el.dataset.pvid = v.id;
+  var lyhyt = v.teksti.length > 100;
+  el.innerHTML = '<div class="pv-text">'+(lyhyt?v.teksti.slice(0,100)+'...':v.teksti)+'</div><div class="pv-meta">'+v.tekija+' - '+v.pvm+' klo '+v.klo+(lyhyt?' lue lisaa':'')+'</div>';
+  if(lyhyt) { var _v=v; el.style.cursor='pointer'; el.onclick=function(){avaaReader('Pikaviesti',_v.tekija+' '+_v.pvm,_v.teksti,'');}; }
+  lista.insertBefore(el, lista.firstChild);
+}
+
+// RAPORTTI KORTTI
+function luoKortti(r) {
+  var card = document.createElement('div');
+  card.className = 'card click';
+  var s = (r.status||'').toLowerCase();
+  var bc = s.indexOf('ok')>=0||s.indexOf('kaikki')>=0?'b-ok':s.indexOf('kriit')>=0||s.indexOf('mi')>=0?'b-err':'b-warn';
+  var ic = s.indexOf('ok')>=0||s.indexOf('kaikki')>=0?'<i class="ti ti-check" style="color:var(--green)"></i>':s.indexOf('kriit')>=0||s.indexOf('mi')>=0?'<i class="ti ti-x" style="color:var(--red)"></i>':'<i class="ti ti-alert-triangle" style="color:var(--amber)"></i>';
+  var pvm = siivaaPvm(r.pvm);
+  var vuoro = siivaaVuoro(r.vuoro);
+  var rivit = (r.sisalto||'').split('\n').filter(function(l){return l.trim();}).slice(0,3).map(function(l){return '<div style="display:flex;gap:7px;font-size:12px;color:var(--muted);margin-bottom:5px">'+ic+'<span>'+l.trim()+'</span></div>';}).join('');
+  var kuvaHtml = r.kuva ? '<img src="'+r.kuva+'" style="width:100%;max-height:160px;object-fit:cover;border-radius:var(--rs);margin-bottom:8px">' : '';
+  card.innerHTML = kuvaHtml +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">' +
+    '<div><div style="font-size:13px;font-weight:500">'+pvm+(vuoro?' - '+vuoro:'')+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">'+(r.studio||'')+(r.tekija?' - '+r.tekija:'')+'</div></div>' +
+    '<span class="badge '+bc+'">'+(r.status||'')+'</span></div>' +
+    (rivit||'<div style="font-size:12px;color:var(--muted)">'+(r.sisalto||'').slice(0,100)+'</div>') +
+    (r.tiketit?'<div style="margin-top:7px;font-size:10px;color:var(--faint);font-family:monospace">'+r.tiketit+'</div>':'');
+  var _r = r;
+  card.onclick = function() { avaaReader(pvm+(vuoro?' - '+vuoro:''),(r.studio||'')+(r.tekija?' - '+r.tekija:''),r.sisalto||'',r.tiketit||'',r.kuva||''); };
+  return card;
+}
+function siivaaPvm(p) {
+  if(!p) return '';
+  var s = String(p).trim();
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[3]+'.'+m[2]+'.'+m[1];
+  return s.replace(/[T\s]\d{2}:\d{2}.*$/,'').trim();
+}
+function siivaaVuoro(v) {
+  if(!v) return '';
+  var s = String(v).trim();
+  if(s.match(/^\d{1,2}:\d{2}/)) return s.slice(0,5);
+  if(['Aamu','Paiva','Ilta'].indexOf(s)>=0) return s;
+  var m = s.match(/^(\w+)\s+(\d{1,2}:\d{2})/);
+  if(m) return m[1]+' '+m[2];
+  return '';
+}
+
+// READER
+function avaaReader(otsikko, sub, sisalto, tiketit, kuva) {
+  document.getElementById('readerTitle').textContent = otsikko;
+  document.getElementById('readerSub').textContent = sub;
+  document.getElementById('readerBody').textContent = sisalto;
+  var kEl = document.getElementById('readerKuva');
+  if(kuva) { kEl.innerHTML = '<img src="'+kuva+'" style="max-width:100%;border-radius:var(--rs);margin-bottom:12px">'; kEl.style.display='block'; }
+  else { kEl.style.display='none'; }
+  openModal('readerModal');
+}
+
+// LISAA RAPORTTI UI
+function lisaaRaporttiUI(r) {
+  var sec = document.getElementById('sec-raportit');
+  if(!sec) return;
+  var otsikko = sec.querySelector('.lbl');
+  var card = luoKortti(r);
+  card.dataset.uusi = 'true';
+  if(otsikko && otsikko.nextSibling) sec.insertBefore(card, otsikko.nextSibling);
+  else sec.insertBefore(card, sec.firstChild);
+}
+
+// SHEETS HAKU
+async function haeSheetsData() {
+  try {
+    var resp = await fetch(WEB_APP_URL+'?t='+Date.now());
+    var data = await resp.json();
+    if(!data.ok) return;
+    if(data.raportit && data.raportit.length) {
+      var sec = document.getElementById('sec-raportit');
+      sec.querySelectorAll('.card').forEach(function(c){c.remove();});
+      var lsRap = lsGet(LS_RAP);
+      var kaikki = data.raportit.slice();
+      lsRap.forEach(function(lr) {
+        var onko = data.raportit.some(function(sr) {
+          return String(sr.pvm)===String(lr.pvm) && String(sr.sisalto||'').slice(0,30)===String(lr.sisalto||'').slice(0,30);
+        });
+        if(!onko) kaikki.push(lr);
+      });
+      kaikki.sort(function(a,b) { return (b.id||0)-(a.id||0); });
+      kaikki.forEach(function(r) { sec.appendChild(luoKortti(r)); });
+      var qr = document.getElementById('qRaportit');
+      if(qr) qr.textContent = kaikki.length;
+    }
+    if(data.pikaviestit && data.pikaviestit.length) {
+      data.pikaviestit.forEach(function(v) { lisaaPv(v, true); });
+    }
+  } catch(e) { console.warn('Sheets virhe:', e); }
+}
+
+// SUBMIT KAMERA
+async function submitKamera() {
+  var teksti = document.getElementById('kameraTeksti').value.trim();
+  if(!teksti) { document.getElementById('kameraTeksti').classList.add('err'); return; }
+  document.getElementById('kameraTeksti').classList.remove('err');
+  var n = new Date();
+  var p = n.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric',year:'numeric'});
+  var h = n.getHours(); var v = h<12?'Aamu':h<17?'Paiva':'Ilta';
+  var klo = n.toTimeString().slice(0,5);
+  var otsikko = document.getElementById('kameraOtsikko').textContent;
+  var u = getUser(); var tekija = u.name||u.email||'Kayttomestari';
+  var tl = teksti.toLowerCase();
+  var status = tl.indexOf('mi-tilanne')>=0?'MI-tilanne':tl.indexOf('kriittinen')>=0||tl.indexOf('katkos')>=0?'Kriittinen':tl.indexOf('ongelma')>=0||tl.indexOf('tiketti')>=0?'Ongelma':'OK';
+  var btn = document.getElementById('kameraBtn');
+  btn.textContent='Lahetetaan...'; btn.disabled=true;
+  var kuva = await lahetaKuvaDriveen('kameraKuva', tekija);
+  var r = {id:Date.now(),pvm:p,vuoro:v+' '+klo,tekija:tekija,studio:'Yleinen',status:status,sisalto:teksti,tiketit:'',kuva:kuva||''};
+  var l = lsGet(LS_RAP); l.unshift(r); lsSet(LS_RAP,l.slice(0,100));
+  try {
+    var params = new URLSearchParams({action:'lisaaRaportti',pvm:p,vuoro:v+' '+klo,tekija:tekija,studio:'Yleinen',status:status,sisalto:teksti,tiketit:'',aihe:otsikko,kuva:kuva&&kuva.startsWith('http')?kuva:''});
+    await fetch(WEB_APP_URL+'?'+params,{method:'GET',mode:'no-cors'});
+  } catch(e) {}
+  btn.textContent='Laheta kameraportti'; btn.disabled=false;
+  lisaaRaporttiUI(r);
+  lisaaTap(otsikko+' - '+teksti.split('\n')[0].slice(0,50),'Tanaan klo '+klo+' - '+status,status==='OK'?'ok':status==='Kriittinen'||status==='MI-tilanne'?'err':'warn',true,teksti);
+  var qr = document.getElementById('qRaportit');
+  if(qr) qr.textContent = parseInt(qr.textContent||'0')+1;
+  poistaKuva('kameraKuva','kameraEsik');
+  closeModal('kameraModal');
+  toast('Kameraportti tallennettu!');
+  setTimeout(function(){haeSheetsData();goTab('raportit');},2000);
+}
+
+// SUBMIT HUOMIO
+async function submitHuomio() {
+  var teksti = document.getElementById('huomioTeksti').value.trim();
+  if(!teksti) { document.getElementById('huomioTeksti').classList.add('err'); return; }
+  document.getElementById('huomioTeksti').classList.remove('err');
+  var n = new Date();
+  var p = n.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric',year:'numeric'});
+  var klo = n.toTimeString().slice(0,5);
+  var studio = document.getElementById('huomioStudio').value;
+  var status = tarkeys==='tarkea'?'Tarkea':'Normaali';
+  var u = getUser(); var tekija = u.name||u.email||'Kayttomestari';
+  var btn = document.getElementById('huomioBtn');
+  btn.textContent='Lahetetaan...'; btn.disabled=true;
+  var kuva = await lahetaKuvaDriveen('huomioKuva', tekija);
+  var r = {id:Date.now(),pvm:p,vuoro:klo,tekija:tekija,studio:studio,status:status,sisalto:teksti,tiketit:'',kuva:kuva||''};
+  var l = lsGet(LS_RAP); l.unshift(r); lsSet(LS_RAP,l.slice(0,100));
+  try {
+    var params = new URLSearchParams({action:'lisaaRaportti',pvm:p,vuoro:klo,tekija:tekija,studio:studio,status:status,sisalto:teksti,tiketit:'',aihe:'HUOMIO '+p+' '+studio,kuva:kuva&&kuva.startsWith('http')?kuva:''});
+    await fetch(WEB_APP_URL+'?'+params,{method:'GET',mode:'no-cors'});
+  } catch(e) {}
+  btn.textContent='Tallenna huomio'; btn.disabled=false;
+  lisaaRaporttiUI(r);
+  lisaaTap(studio+' - '+teksti.slice(0,60),'Tanaan klo '+klo+' - '+status,tarkeys==='tarkea'?'err':'ok',true,teksti);
+  var qr = document.getElementById('qRaportit');
+  if(qr) qr.textContent = parseInt(qr.textContent||'0')+1;
+  poistaKuva('huomioKuva','huomioEsik');
+  closeModal('huomioModal');
+  toast('Huomio tallennettu!');
+  setTimeout(function(){haeSheetsData();goTab('raportit');},2000);
+}
+
+// SUBMIT PIKAVIESTI
+async function submitPv() {
+  var teksti = document.getElementById('pvTeksti').value.trim();
+  if(!teksti) return;
+  var n = new Date();
+  var klo = n.toTimeString().slice(0,5);
+  var pvm = n.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric',year:'numeric'});
+  var u = getUser(); var tekija = u.name||u.email||'Kayttomestari';
+  var v = {id:Date.now(),teksti:teksti,klo:klo,pvm:pvm,tekija:tekija};
+  try { var params = new URLSearchParams({action:'lisaaPikaviesti',teksti:teksti,klo:klo,pvm:pvm,tekija:tekija}); await fetch(WEB_APP_URL+'?'+params,{method:'GET',mode:'no-cors'}); } catch(e) {}
+  lisaaPv(v, true);
+  closeModal('pvModal');
+  document.getElementById('pvTeksti').value='';
+  toast('Pikaviesti lahetetty!');
+}
+
+// TIKETIT FILTER
+function filterTkt(f, btn) {
+  document.querySelectorAll('.fbtn').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  document.querySelectorAll('#tktLista .tkt').forEach(function(t){t.style.display=f==='kaikki'||t.dataset.s===f?'':'none';});
+}
+
+// HAKU
+var hakuTimer;
+function haku(q) {
+  clearTimeout(hakuTimer);
+  if(q.length < 2) {
+    document.getElementById('hakuTulokset').style.display='none';
+    document.getElementById('etusivuSisalto').style.display='block';
+    return;
+  }
+  hakuTimer = setTimeout(function(){teeSuhaku(q);}, 250);
+}
+function suljeHaku() {
+  document.getElementById('hakuInput').value='';
+  document.getElementById('hakuTulokset').style.display='none';
+  document.getElementById('etusivuSisalto').style.display='block';
+}
+function teeSuhaku(q) {
+  var ql = q.toLowerCase();
+  var sources = [
+    {els:document.querySelectorAll('#sec-raportit .card'),tyyppi:'Raportti',tab:'raportit'},
+    {els:document.querySelectorAll('#sec-tiketit .tkt'),tyyppi:'Tiketti',tab:'tiketit'},
+    {els:document.querySelectorAll('#sec-ohjeet .guide'),tyyppi:'Ohje',tab:'ohjeet'},
+    {els:document.querySelectorAll('#sec-laitteet .dev'),tyyppi:'Laite',tab:'laitteet'},
+  ];
+  var hits = [];
+  sources.forEach(function(src) {
+    src.els.forEach(function(el) {
+      if(el.textContent.toLowerCase().indexOf(ql)>=0) {
+        var t = (el.querySelector('.tkt-title,.guide-title,.dev-n')||{}).textContent||el.textContent.slice(0,60);
+        var s = (el.querySelector('.tkt-desc,.guide-desc,.dev-m')||{}).textContent||'';
+        hits.push({tyyppi:src.tyyppi,t:t.trim(),s:s.trim(),tab:src.tab});
+      }
+    });
+  });
+  document.getElementById('hakuLbl').textContent = 'Tulokset: "'+q+'" ('+hits.length+')';
+  document.getElementById('hakuLista').innerHTML = hits.length
+    ? hits.map(function(h){return '<div class="card click" style="margin-bottom:8px" onclick="goTab(\''+h.tab+'\');suljeHaku()"><span class="badge b-blue" style="font-size:9px;margin-right:6px">'+h.tyyppi+'</span><span style="font-size:13px;font-weight:500">'+htmlEsc(h.t)+'</span>'+(h.s?'<div style="font-size:11px;color:var(--muted);margin-top:3px">'+htmlEsc(h.s)+'</div>':'')+'</div>';}).join('')
+    : '<div class="pv-empty">Ei tuloksia</div>';
+  document.getElementById('hakuTulokset').style.display='block';
+  document.getElementById('etusivuSisalto').style.display='none';
+}
+
+// STATUSELF
+function seTab(id, btn) {
+  document.querySelectorAll('.se-sec').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('.se-tab').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('se-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ASETUKSET
+function laadaAsetukset() {
+  var u = getUser();
+  var el = document.getElementById('profiiliInfo');
+  if(el) el.textContent = 'Kirjautunut: '+(u.name||u.email||'-');
+  try {
+    var td = JSON.parse(localStorage.getItem('kh_omat_tiedot')||'{}');
+    document.getElementById('otEtu').value = td.etunimi||'';
+    document.getElementById('otSuku').value = td.sukunimi||'';
+    document.getElementById('otMaili').value = td.maili||'';
+    document.getElementById('otPuh').value = td.puhelin||'';
+    document.getElementById('otAlk').value = td.allekirjoitus||'';
+  } catch(e) {}
+}
+function haeAllekirjoitus() {
+  try {
+    var td = JSON.parse(localStorage.getItem('kh_omat_tiedot')||'{}');
+    if(td.allekirjoitus) return td.allekirjoitus;
+    var u = getUser();
+    var nimi = td.etunimi ? td.etunimi+(td.sukunimi?' '+td.sukunimi:'') : (u.name||'');
+    return nimi+(nimi?'\nKayttomestari, Yle Uutisstudiot':'')+(td.puhelin?'\np. '+td.puhelin:'');
+  } catch(e) { return ''; }
+}
+async function tallennaOmatTiedot() {
+  var e = document.getElementById('otEtu').value.trim();
+  if(!e) { document.getElementById('otEtu').classList.add('err'); return; }
+  document.getElementById('otEtu').classList.remove('err');
+  var tiedot = {etunimi:e,sukunimi:document.getElementById('otSuku').value.trim(),maili:document.getElementById('otMaili').value.trim(),puhelin:document.getElementById('otPuh').value.trim(),allekirjoitus:document.getElementById('otAlk').value.trim()};
+  localStorage.setItem('kh_omat_tiedot',JSON.stringify(tiedot));
+  var u = JSON.parse(localStorage.getItem('kh_user')||'{}');
+  u.name = e+(tiedot.sukunimi?' '+tiedot.sukunimi:'');
+  localStorage.setItem('kh_user',JSON.stringify(u));
+  try { var params = new URLSearchParams({action:'tallennaTiedot',email:getUser().email,...tiedot}); await fetch(WEB_APP_URL+'?'+params,{method:'GET',mode:'no-cors'}); } catch(e2) {}
+  toast('Tiedot tallennettu!');
+}
+function kirjauduUlos() { localStorage.removeItem('kh_user'); location.reload(); }
+
+// MAILI
+function paivitaMailiAlk() {
+  var el = document.getElementById('mailiAlk');
+  if(el) el.textContent = haeAllekirjoitus()||'(Ei allekirjoitusta - lisaa Asetuksista)';
+}
+async function lahetaMaili() {
+  var to = document.getElementById('mailiTo').value.trim();
+  var aihe = document.getElementById('mailiAihe').value.trim();
+  var viesti = document.getElementById('mailiViesti').value.trim();
+  if(!to||!aihe||!viesti) { toast('Tayta kaikki kentat!'); return; }
+  var alk = haeAllekirjoitus();
+  var u = getUser();
+  var btn = document.getElementById('mailiBtn');
+  btn.textContent='Lahetetaan...'; btn.disabled=true;
+  try {
+    var params = new URLSearchParams({
+      action:'lahetaMaili',
+      to:to,
+      aihe:aihe,
+      viesti:viesti,
+      allekirjoitus:alk,
+      lahettaja:u.email||''
+    });
+    var resp = await fetch(WEB_APP_URL+'?'+params.toString());
+    var data = await resp.json();
+    if(data.ok) {
+      toast('Sahkoposti lahetetty!');
+      var h = document.getElementById('mailiHistoria');
+      var ty = document.getElementById('mailiTyhja');
+      if(ty) ty.remove();
+      var n = new Date();
+      var el = document.createElement('div');
+      el.className = 'pv';
+      el.innerHTML = '<div class="pv-text"><strong>'+aihe+'</strong> - '+to+'</div><div class="pv-meta">'+n.toLocaleDateString('fi-FI')+' klo '+n.toTimeString().slice(0,5)+'</div>';
+      h.insertBefore(el, h.firstChild);
+      document.getElementById('mailiViesti').value='';
+      document.getElementById('mailiTo').value='';
+      document.getElementById('mailiAihe').value='';
+    } else {
+      toast('Lahetus epaonnistui: '+(data.virhe||'tuntematon virhe'));
+      alert('Virhe: '+(data.virhe||'tuntematon virhe'));
+    }
+  } catch(e) {
+    toast('Yhteysvirhe');
+    alert('Yhteysvirhe: '+e.message);
+  }
+  btn.textContent='Laheta sahkoposti'; btn.disabled=false;
+}
+
+// VIESTIT
+var viestiTarkistusTimer = null;
+
+async function haeKayttajatValikkoon() {
+  try {
+    var u = getUser();
+    var resp = await fetch(WEB_APP_URL + '?action=haeKayttajat&email=' + encodeURIComponent(u.email||'') + '&t=' + Date.now());
+    var data = await resp.json();
+    var sel = document.getElementById('viestiTo');
+    if(!sel || !data.ok || !data.kayttajat || !data.kayttajat.length) return;
+    // Lisätään vain jos ei jo ole valikossa
+    data.kayttajat.forEach(function(k) {
+      var loytyy = false;
+      for(var i = 0; i < sel.options.length; i++) {
+        if(sel.options[i].value === k.email) { loytyy = true; break; }
+      }
+      if(!loytyy) {
+        var opt = document.createElement('option');
+        opt.value = k.email;
+        opt.textContent = (k.nimi ? k.nimi + ' – ' : '') + k.email;
+        sel.appendChild(opt);
+      } else if(k.nimi) {
+        // Päivitä nimi jos löytyy
+        for(var j = 0; j < sel.options.length; j++) {
+          if(sel.options[j].value === k.email && sel.options[j].textContent === k.email) {
+            sel.options[j].textContent = k.nimi + ' – ' + k.email;
+          }
+        }
+      }
+    });
+    // Piilota oma sähköposti
+    for(var i = 0; i < sel.options.length; i++) {
+      if(sel.options[i].value === (u.email||'').toLowerCase()) {
+        sel.options[i].style.display = 'none';
+      }
+    }
+  } catch(e) { console.warn('Käyttäjähaku virhe:', e); }
+}
+
+async function lahetaSisainenViesti() {
+  var to = document.getElementById('viestiTo').value.trim();
+  var teksti = document.getElementById('viestiTeksti').value.trim();
+  if(!to || !teksti) { toast('Täytä kaikki kentät!'); return; }
+  var u = getUser();
+  var btn = document.getElementById('viestiBtn');
+  btn.textContent = 'Lähetetään...'; btn.disabled = true;
+  try {
+    var params = new URLSearchParams({
+      action: 'lahetaViesti',
+      vastaanottaja: to,
+      lahettaja: u.email||'',
+      lahettajaNimi: u.name||u.email||'Käyttömestari',
+      teksti: teksti
+    });
+    var resp = await fetch(WEB_APP_URL + '?' + params.toString());
+    var data = await resp.json();
+    if(data.ok) {
+      toast('✅ Viesti lähetetty!');
+      document.getElementById('viestiTeksti').value = '';
+      document.getElementById('viestiTo').value = '';
+      // Lisää lähetettyihin
+      var el = document.createElement('div');
+      el.className = 'pv';
+      var n = new Date();
+      el.innerHTML = '<div class="pv-text"><strong>→ ' + to + '</strong><br>' + teksti + '</div>' +
+        '<div class="pv-meta">' + n.toLocaleDateString('fi-FI') + ' klo ' + n.toTimeString().slice(0,5) + '</div>';
+      var lah = document.getElementById('viestiLahetetyt');
+      lah.innerHTML = '';
+      lah.insertBefore(el, lah.firstChild);
+    } else {
+      toast('Lähetys epäonnistui: ' + (data.virhe||'virhe'));
+    }
+  } catch(e) { toast('Yhteysvirhe'); }
+  btn.textContent = 'Lähetä viesti'; btn.disabled = false;
+}
+
+async function haeViestit() {
+  try {
+    var u = getUser();
+    if(!u.email) return;
+    var resp = await fetch(WEB_APP_URL + '?action=haeViestit&email=' + encodeURIComponent(u.email) + '&t=' + Date.now());
+    var data = await resp.json();
+    if(!data.ok) return;
+
+    var lista = document.getElementById('viestiLista');
+    var tyhja = document.getElementById('viestiTyhja');
+
+    // Laske lukemattomat
+    var lukemattomat = (data.viestit||[]).filter(function(v) { return !v.luettu; }).length;
+
+    // Päivitä badge
+    var badge = document.getElementById('viestitBadge');
+    if(badge) {
+      if(lukemattomat > 0) {
+        badge.textContent = lukemattomat;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    if(!data.viestit || !data.viestit.length) return;
+
+    // Renderöi viestit
+    if(tyhja) tyhja.remove();
+    lista.innerHTML = '';
+    data.viestit.forEach(function(v) {
+      var el = document.createElement('div');
+      el.className = 'pv';
+      el.style.background = v.luettu ? 'var(--blue-l)' : '#fff';
+      el.style.border = v.luettu ? '1px solid var(--blue-m)' : '2px solid var(--blue)';
+      el.innerHTML = '<div class="pv-text">' +
+        (v.luettu ? '' : '<span style="font-size:9px;background:var(--blue);color:#fff;padding:1px 6px;border-radius:10px;margin-right:5px;font-weight:700">UUSI</span>') +
+        '<strong>' + (v.lahettajaNimi||v.lahettaja) + '</strong><br>' + v.teksti + '</div>' +
+        '<div class="pv-meta">' + v.aika + '</div>';
+      lista.appendChild(el);
+    });
+
+  } catch(e) { console.warn('Viestit virhe:', e); }
+}
+
+function merkitseViestitLuetuiksi() {
+  var u = getUser();
+  if(!u.email) return;
+  // Merkitään luetuksi Sheetsiin
+  fetch(WEB_APP_URL + '?action=merkitseViestitLuetuiksi&email=' + encodeURIComponent(u.email), {method:'GET',mode:'no-cors'});
+  // Piilota badge heti
+  var badge = document.getElementById('viestitBadge');
+  if(badge) badge.style.display = 'none';
+  // Päivitä lista
+  haeViestit();
+}
+// PAIKALLINEN PALVELIN
+var PALVELIN_URL = 'http://localhost:9090';
+
+async function ohjaaLaite(komento) {
+  try {
+    var resp = await fetch(PALVELIN_URL + '/api' + komento);
+    var data = await resp.json();
+    toast(data.ok ? '✅ ' + data.viesti : '❌ ' + data.viesti);
+  } catch(e) {
+    toast('❌ Palvelin ei vastaa – onko se käynnissä?');
+  }
+}
+
+async function tarkistaPalvelin() {
+  try {
+    var resp = await fetch(PALVELIN_URL + '/api/status');
+    var data = await resp.json();
+    var el = document.getElementById('palvelinStatus');
+    if(el) { el.textContent = '● Yhdistetty'; el.style.color = 'var(--green)'; }
+    toast('✅ Palvelin toimii!');
+  } catch(e) {
+    var el = document.getElementById('palvelinStatus');
+    if(el) { el.textContent = '● Ei yhteyttä'; el.style.color = 'var(--red)'; }
+    toast('❌ Palvelin ei vastaa!');
+  }
+}
+// ═══════════════════════════════════════════════════════════
+// OHJEET – "Tee uusi ohje": kirjoita tai sanele, kuvat vaiheittain
+// Tallennus: Google Sheets (välilehti Ohjekirja) + PDF Driveen
+// ═══════════════════════════════════════════════════════════
+var LS_OHJEET        = 'kh_ohjeet';
+var LS_OHJE_LUONNOS  = 'kh_ohje_luonnos';
+var OHJE_MAX_VAIHEET = 30;
+var OHJE_MAX_KUVIA   = 6;
+var OHJE_MAX_TEKSTI  = 2000;
+var OHJE_KAT = {
+  kriittinen: {nimi:'Kriittinen',    gi:'gi-r', ikoni:'ti-alert-triangle'},
+  laite:      {nimi:'Laitteen ohje', gi:'gi-b', ikoni:'ti-device-tv'},
+  yleinen:    {nimi:'Yleinen',       gi:'gi-g', ikoni:'ti-list-check'}
+};
+var ohjeLista        = [];     // Sheetsistä haetut ohjeet
+var ohje             = null;   // editorissa auki oleva ohje
+var ohjeKuvaVaihe    = null;   // vaihe, johon seuraava valittu kuva liitetään
+var ohjeTallennetaan = false;
+var ohjeLuonnosTimer = null;
+var sanelu = {rec:null, haluttu:false, kohde:null, alkoi:0, nopeat:0};
+
+// ── Apufunktiot ─────────────────────────────────────────────
+function htmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function ohjeKatAvain(k) { return Object.prototype.hasOwnProperty.call(OHJE_KAT, k) ? k : 'yleinen'; }
+function ohjeUusiId() { return 'oh_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function ohjeKuvaOk(u) { return typeof u === 'string' && /^https:\/\/(drive\.google\.com|lh3\.googleusercontent\.com)\//.test(u); }
+function ohjeLinkkiOk(u) { return typeof u === 'string' && /^https:\/\/(drive|docs)\.google\.com\//.test(u); }
+function ohjePvmFi(s) {
+  var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/);
+  return m ? m[3] + '.' + m[2] + '.' + m[1] + (m[4] ? ' ' + m[4] : '') : '';
+}
+function ohjeEtsi(id) {
+  for(var i = 0; i < ohjeLista.length; i++) { if(ohjeLista[i].id === id) return ohjeLista[i]; }
+  return null;
+}
+function ohjeSisaltoa(o) {
+  if(!o || !o.vaiheet) return false;
+  if(String(o.otsikko || '').trim()) return true;
+  return o.vaiheet.some(function(v) { return String(v.teksti || '').trim() || (v.kuvat && v.kuvat.length); });
+}
+function ohjeSiivoa(o) {
+  if(!o || !o.id || !o.otsikko) return null;
+  var vaiheet = [];
+  (Array.isArray(o.vaiheet) ? o.vaiheet : []).forEach(function(v) {
+    if(!v) return;
+    vaiheet.push({
+      teksti: String(v.teksti || ''),
+      kuvat: (Array.isArray(v.kuvat) ? v.kuvat : []).filter(ohjeKuvaOk)
+    });
+  });
+  return {
+    id: String(o.id), otsikko: String(o.otsikko), laite: String(o.laite || ''),
+    kategoria: ohjeKatAvain(o.kategoria),
+    tekija: String(o.tekija || ''), luotu: String(o.luotu || ''), muokattu: String(o.muokattu || o.luotu || ''),
+    pdf: ohjeLinkkiOk(o.pdf) ? o.pdf : '', vaiheet: vaiheet
+  };
+}
+// Selaimen englanninkieliset verkkovirheet suomeksi
+function ohjeVirheTeksti(err) {
+  if(!err) return 'tuntematon virhe';
+  if(err.name === 'TypeError') return 'ei yhteyttä';
+  if(err.name === 'SyntaxError') return 'palvelin vastasi odottamattomasti';
+  return err.message || 'tuntematon virhe';
+}
+function ohjeKasvata(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(84, ta.scrollHeight + 2) + 'px';
+}
+
+// ── Lista Ohjeet-välilehdellä ───────────────────────────────
+function ohjeTallennaCache() { lsSet(LS_OHJEET, ohjeLista); }
+
+function ohjeKortti(o) {
+  var kat = OHJE_KAT[ohjeKatAvain(o.kategoria)];
+  var d = document.createElement('div');
+  d.className = 'guide';
+  var ico = document.createElement('div');
+  ico.className = 'gico ' + kat.gi;
+  ico.innerHTML = '<i class="ti ' + kat.ikoni + '"></i>';
+  var mid = document.createElement('div');
+  var t = document.createElement('div');
+  t.className = 'guide-title';
+  t.textContent = o.otsikko;
+  var n = o.vaiheet.length;
+  var s = document.createElement('div');
+  s.className = 'guide-desc';
+  s.textContent = [o.laite, n + (n === 1 ? ' vaihe' : ' vaihetta'), o.tekija].filter(Boolean).join(' · ');
+  mid.appendChild(t);
+  mid.appendChild(s);
+  var arr = document.createElement('i');
+  arr.className = 'ti ti-chevron-right g-arr';
+  // Piilotettu teksti, jotta etusivun haku löytää myös vaiheiden sisällön
+  var haku = document.createElement('span');
+  haku.style.display = 'none';
+  haku.textContent = o.vaiheet.map(function(v) { return v.teksti; }).join(' ');
+  d.appendChild(ico);
+  d.appendChild(mid);
+  d.appendChild(arr);
+  d.appendChild(haku);
+  d.onclick = function() { avaaOhje(o.id); };
+  return d;
+}
+
+function ohjeRenderLista() {
+  var ryhmat = {
+    kriittinen: document.getElementById('ohjeLista-kriittinen'),
+    laite:      document.getElementById('ohjeLista-laite'),
+    yleinen:    document.getElementById('ohjeLista-yleinen')
+  };
+  Object.keys(ryhmat).forEach(function(k) { if(ryhmat[k]) ryhmat[k].innerHTML = ''; });
+  ohjeLista.forEach(function(o) {
+    var r = ryhmat[ohjeKatAvain(o.kategoria)];
+    if(r) r.appendChild(ohjeKortti(o));
+  });
+  var lbl = document.getElementById('ohjeYleisetLbl');
+  if(lbl && ryhmat.yleinen) lbl.style.display = ryhmat.yleinen.childNodes.length ? 'block' : 'none';
+  var q = document.getElementById('qOhjeet');
+  if(q) q.textContent = document.querySelectorAll('#sec-ohjeet .guide').length;
+}
+
+async function haeOhjeet() {
+  try {
+    var resp = await fetch(WEB_APP_URL + '?action=haeOhjeet&t=' + Date.now());
+    var data = await resp.json();
+    // Vanha Apps Script ei tunne actionia → ei ohjeet-kenttää → jätetään välimuisti ennalleen
+    if(!data || !data.ok || !Array.isArray(data.ohjeet)) return;
+    ohjeLista = data.ohjeet.map(ohjeSiivoa).filter(Boolean);
+    ohjeTallennaCache();
+    ohjeRenderLista();
+  } catch(e) { console.warn('Ohjeiden haku epäonnistui:', e); }
+}
+
+function ohjeAlusta() {
+  try { ohjeLista = lsGet(LS_OHJEET).map(ohjeSiivoa).filter(Boolean); } catch(e) { ohjeLista = []; }
+  ohjeRenderLista();
+  ohjePaivitaNappi();
+  haeOhjeet();
+}
+
+function ohjePaivitaNappi() {
+  var el = document.getElementById('ohjeUusiTxt');
+  if(!el) return;
+  var onLuonnos = false;
+  if(ohje && ohje.uusi) {
+    onLuonnos = ohjeSisaltoa(ohje);
+  } else {
+    try { onLuonnos = ohjeSisaltoa(JSON.parse(localStorage.getItem(LS_OHJE_LUONNOS) || 'null')); } catch(e) {}
+  }
+  el.textContent = onLuonnos ? 'Jatka keskeneräistä ohjetta' : 'Tee uusi ohje';
+}
+
+// ── Ohjeen lukeminen ────────────────────────────────────────
+function avaaOhje(id) {
+  var o = ohjeEtsi(id);
+  if(!o) return;
+  var kat = OHJE_KAT[ohjeKatAvain(o.kategoria)];
+  document.getElementById('ohjeLTitle').textContent = o.otsikko;
+  document.getElementById('ohjeLSub').textContent = [kat.nimi, o.laite, o.tekija, ohjePvmFi(o.muokattu || o.luotu)].filter(Boolean).join(' · ');
+  var body = document.getElementById('ohjeLBody');
+  body.innerHTML = '';
+  o.vaiheet.forEach(function(v, i) {
+    var rivi = document.createElement('div');
+    rivi.className = 'ohje-lv';
+    var n = document.createElement('div');
+    n.className = 'ohje-lv-n';
+    n.textContent = String(i + 1);
+    var c = document.createElement('div');
+    c.className = 'ohje-lv-c';
+    if(v.teksti) {
+      var p = document.createElement('div');
+      p.className = 'ohje-lv-t';
+      p.textContent = v.teksti;
+      c.appendChild(p);
+    }
+    (v.kuvat || []).forEach(function(u) {
+      if(!ohjeKuvaOk(u)) return;
+      var a = document.createElement('a');
+      a.href = u; a.target = '_blank'; a.rel = 'noopener';
+      var im = document.createElement('img');
+      im.className = 'ohje-lv-img';
+      im.src = u; im.alt = ''; im.loading = 'lazy';
+      a.appendChild(im);
+      c.appendChild(a);
+    });
+    rivi.appendChild(n);
+    rivi.appendChild(c);
+    body.appendChild(rivi);
+  });
+  var foot = document.getElementById('ohjeLFoot');
+  foot.innerHTML = '';
+  var btns = document.createElement('div');
+  btns.className = 'ohje-foot-btns';
+  if(o.pdf) {
+    var pdf = document.createElement('a');
+    pdf.className = 'ohje-btn-s';
+    pdf.href = o.pdf; pdf.target = '_blank'; pdf.rel = 'noopener';
+    pdf.innerHTML = '<i class="ti ti-file-type-pdf"></i>PDF Drivessa';
+    btns.appendChild(pdf);
+  }
+  var muok = document.createElement('button');
+  muok.type = 'button';
+  muok.className = 'ohje-btn-s';
+  muok.innerHTML = '<i class="ti ti-pencil"></i>Muokkaa';
+  muok.onclick = function() { ohjeMuokkaa(o.id); };
+  btns.appendChild(muok);
+  foot.appendChild(btns);
+  body.scrollTop = 0;
+  openModal('ohjeLukijaModal');
+}
+
+// ── Editori: avaus ja sulku ─────────────────────────────────
+function ohjeTyhja() {
+  return {id: ohjeUusiId(), uusi: true, otsikko: '', kategoria: 'laite', laite: '', vaiheet: [{teksti: '', kuvat: []}]};
+}
+
+function avaaOhjeEditori() {
+  // Muistissa oleva keskeneräinen ohje (esim. editori suljettiin kesken kuvan lähetyksen)
+  if(ohje && ohje.uusi) { ohjeNaytaEditori(); return; }
+  var l = null;
+  try { l = JSON.parse(localStorage.getItem(LS_OHJE_LUONNOS) || 'null'); } catch(e) { l = null; }
+  ohje = ohjeTyhja();
+  if(l && Array.isArray(l.vaiheet) && l.vaiheet.length) {
+    ohje.id = (typeof l.id === 'string' && l.id) ? l.id : ohje.id;
+    ohje.otsikko = String(l.otsikko || '');
+    ohje.kategoria = ohjeKatAvain(l.kategoria);
+    ohje.laite = String(l.laite || '');
+    ohje.vaiheet = l.vaiheet.map(function(v) {
+      return {
+        teksti: String((v && v.teksti) || ''),
+        kuvat: ((v && v.kuvat) || []).filter(ohjeKuvaOk).map(function(u) { return {url: u, esi: u, tila: 'valmis', nimi: ''}; })
+      };
+    });
+  }
+  ohjeNaytaEditori();
+}
+
+function ohjeMuokkaa(id) {
+  var o = ohjeEtsi(id);
+  if(!o) return;
+  saneluLopeta();
+  ohje = {
+    id: o.id, uusi: false, otsikko: o.otsikko, kategoria: ohjeKatAvain(o.kategoria), laite: o.laite || '',
+    vaiheet: o.vaiheet.map(function(v) {
+      return {teksti: v.teksti || '', kuvat: (v.kuvat || []).filter(ohjeKuvaOk).map(function(u) { return {url: u, esi: u, tila: 'valmis', nimi: ''}; })};
+    })
+  };
+  if(!ohje.vaiheet.length) ohje.vaiheet = [{teksti: '', kuvat: []}];
+  closeModal('ohjeLukijaModal');
+  ohjeNaytaEditori();
+}
+
+function ohjeNaytaEditori() {
+  document.getElementById('ohjeEdTitle').textContent = ohje.uusi ? 'Tee uusi ohje' : 'Muokkaa ohjetta';
+  var ot = document.getElementById('ohjeOtsikko');
+  ot.value = ohje.otsikko;
+  ot.classList.remove('err');
+  document.getElementById('ohjeKategoria').value = ohje.kategoria;
+  document.getElementById('ohjeLaite').value = ohje.laite;
+  document.getElementById('ohjeAlustaBtn').style.display = ohje.uusi ? '' : 'none';
+  document.getElementById('ohjePoistaBtn').style.display = ohje.uusi ? 'none' : '';
+  ohjeTallennetaan = false;
+  ohjeTallennusNappi(false);
+  ohjePiirraVaiheet();
+  openModal('ohjeEditoriModal');
+  var body = document.querySelector('#ohjeEditoriModal .ohje-body');
+  if(body) body.scrollTop = 0;
+}
+
+function ohjeSuljeEditori() {
+  saneluLopeta();
+  if(ohje && ohje.uusi) { ohjeLuonnosTallennaHeti(); }   // uusi ohje jää luonnokseksi
+  else { ohje = null; }                                   // muokkaus hylätään
+  closeModal('ohjeEditoriModal');
+  ohjePaivitaNappi();
+}
+
+function ohjeKentta() {
+  if(!ohje) return;
+  ohje.otsikko = document.getElementById('ohjeOtsikko').value;
+  ohje.kategoria = ohjeKatAvain(document.getElementById('ohjeKategoria').value);
+  ohje.laite = document.getElementById('ohjeLaite').value;
+  document.getElementById('ohjeOtsikko').classList.remove('err');
+  ohjeLuonnosTallenna();
+}
+
+function ohjeAloitaAlusta() {
+  if(!ohje || !ohje.uusi) return;
+  if(ohjeSisaltoa(ohje) && !confirm('Tyhjennetäänkö keskeneräinen ohje ja aloitetaan alusta?')) return;
+  saneluLopeta();
+  clearTimeout(ohjeLuonnosTimer);
+  try { localStorage.removeItem(LS_OHJE_LUONNOS); } catch(e) {}
+  ohje = ohjeTyhja();
+  ohjeNaytaEditori();
+  ohjePaivitaNappi();
+}
+
+// ── Luonnoksen automaattitallennus (vain uusi ohje) ─────────
+function ohjeLuonnosTallennaHeti() {
+  clearTimeout(ohjeLuonnosTimer);
+  if(!ohje || !ohje.uusi) return;
+  try {
+    if(!ohjeSisaltoa(ohje)) { localStorage.removeItem(LS_OHJE_LUONNOS); return; }
+    localStorage.setItem(LS_OHJE_LUONNOS, JSON.stringify({
+      id: ohje.id, otsikko: ohje.otsikko, kategoria: ohje.kategoria, laite: ohje.laite,
+      vaiheet: ohje.vaiheet.map(function(v) {
+        return {
+          teksti: v.teksti,
+          kuvat: v.kuvat.filter(function(k) { return k.tila === 'valmis' && k.url; }).map(function(k) { return k.url; })
+        };
+      })
+    }));
+  } catch(e) {}
+}
+function ohjeLuonnosTallenna() {
+  clearTimeout(ohjeLuonnosTimer);
+  ohjeLuonnosTimer = setTimeout(ohjeLuonnosTallennaHeti, 400);
+}
+
+// ── Editori: vaiheet ────────────────────────────────────────
+function ohjePiirraVaiheet() {
+  var cont = document.getElementById('ohjeVaiheet');
+  cont.innerHTML = '';
+  ohje.vaiheet.forEach(function(v, i) { cont.appendChild(ohjeVaiheEl(v, i)); });
+  saneluPaivitaUI();
+}
+
+function ohjeVaiheEl(v, i) {
+  var kort = document.createElement('div');
+  kort.className = 'ohje-v';
+  v.el = kort;
+
+  var h = document.createElement('div');
+  h.className = 'ohje-v-h';
+  var n = document.createElement('div');
+  n.className = 'ohje-n';
+  n.textContent = String(i + 1);
+  var sp = document.createElement('div');
+  sp.className = 'sp';
+  h.appendChild(n);
+  h.appendChild(sp);
+
+  var mic = document.createElement('button');
+  mic.type = 'button';
+  mic.className = 'ohje-ib mic';
+  mic.innerHTML = '<i class="ti ti-microphone"></i><span>Sanele</span>';
+  mic.onclick = function() { saneluKytke(v); };
+  if(!saneluTuettu()) mic.style.display = 'none';
+  v.micEl = mic;
+
+  var kam = document.createElement('button');
+  kam.type = 'button';
+  kam.className = 'ohje-ib';
+  kam.innerHTML = '<i class="ti ti-camera"></i><span>Kuva</span>';
+  kam.onclick = function() { ohjeKuvaValitse(v); };
+
+  var del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'ohje-ib del';
+  del.title = 'Poista vaihe';
+  del.innerHTML = '<i class="ti ti-trash"></i>';
+  del.onclick = function() { ohjePoistaVaihe(v); };
+  if(ohje.vaiheet.length < 2) del.style.display = 'none';
+
+  h.appendChild(mic);
+  h.appendChild(kam);
+  h.appendChild(del);
+
+  var ta = document.createElement('textarea');
+  ta.className = 'ohje-ta';
+  ta.placeholder = 'Kirjoita tai sanele vaiheen ohje…';
+  ta.maxLength = OHJE_MAX_TEKSTI;
+  ta.value = v.teksti || '';
+  ta.oninput = function() { v.teksti = ta.value; ohjeKasvata(ta); ohjeLuonnosTallenna(); };
+  v.taEl = ta;
+
+  var int = document.createElement('div');
+  int.className = 'ohje-int';
+  v.intEl = int;
+
+  var kuvat = document.createElement('div');
+  kuvat.className = 'ohje-kuvat';
+  v.kuvatEl = kuvat;
+  v.kuvat.forEach(function(k) { kuvat.appendChild(ohjeKuvaEl(k)); });
+
+  kort.appendChild(h);
+  kort.appendChild(ta);
+  kort.appendChild(int);
+  kort.appendChild(kuvat);
+  setTimeout(function() { ohjeKasvata(ta); }, 0);
+  return kort;
+}
+
+function ohjeLisaaVaihe() {
+  if(!ohje) return;
+  if(ohje.vaiheet.length >= OHJE_MAX_VAIHEET) { toast('Enintään ' + OHJE_MAX_VAIHEET + ' vaihetta'); return; }
+  var v = {teksti: '', kuvat: []};
+  ohje.vaiheet.push(v);
+  ohjePiirraVaiheet();
+  if(sanelu.haluttu) { sanelu.kohde = v; saneluInterim(''); saneluPaivitaUI(); }   // sanelu jatkuu uuteen vaiheeseen
+  setTimeout(function() {
+    if(v.el && v.el.scrollIntoView) v.el.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    if(v.taEl && !sanelu.haluttu) v.taEl.focus();
+  }, 50);
+  ohjeLuonnosTallenna();
+}
+
+function ohjePoistaVaihe(v) {
+  if(!ohje) return;
+  var idx = ohje.vaiheet.indexOf(v);
+  if(idx < 0 || ohje.vaiheet.length < 2) return;
+  if((String(v.teksti || '').trim() || v.kuvat.length) && !confirm('Poistetaanko vaihe ' + (idx + 1) + '?')) return;
+  if(sanelu.kohde === v) saneluLopeta();
+  ohje.vaiheet.splice(idx, 1);
+  ohjePiirraVaiheet();
+  ohjeLuonnosTallenna();
+}
+
+// ── Editori: kuvat ──────────────────────────────────────────
+function ohjeKuvaEl(k) {
+  var d = document.createElement('div');
+  k.el = d;
+  ohjeKuvaPiirra(k);
+  return d;
+}
+
+function ohjeKuvaPiirra(k) {
+  var d = k.el;
+  if(!d) return;
+  d.className = 'ohje-kuva' + (k.tila === 'lahetetaan' ? ' lahet' : '') + (k.tila === 'virhe' ? ' virhe' : '');
+  d.innerHTML = '';
+  d.onclick = null;
+  var src = k.esi || k.url;
+  if(src) {
+    var im = document.createElement('img');
+    im.src = src; im.alt = '';
+    d.appendChild(im);
+  }
+  if(k.tila === 'lahetetaan') {
+    var t = document.createElement('div');
+    t.className = 'tila';
+    t.innerHTML = '<i class="ti ti-loader-2 ohje-spin"></i>';
+    d.appendChild(t);
+  } else if(k.tila === 'virhe') {
+    var t2 = document.createElement('div');
+    t2.className = 'tila';
+    t2.textContent = 'Ei lähtenyt – paina';
+    d.appendChild(t2);
+    d.onclick = function() { ohjeKuvaLahetaUudelleen(k); };
+  }
+  var x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'x';
+  x.title = 'Poista kuva';
+  x.innerHTML = '&times;';
+  x.onclick = function(ev) { ev.stopPropagation(); ohjePoistaKuva(k); };
+  d.appendChild(x);
+}
+
+function ohjeKuvaValitse(v) {
+  ohjeKuvaVaihe = v;
+  document.getElementById('ohjeKuvaInput').click();
+}
+
+function ohjeKuvaValittu(input) {
+  var tiedostot = input.files ? Array.prototype.slice.call(input.files) : [];
+  var v = ohjeKuvaVaihe;
+  input.value = '';
+  if(!v || !ohje || ohje.vaiheet.indexOf(v) < 0 || !tiedostot.length) return;
+  tiedostot.forEach(function(f) { ohjeLisaaKuvaTiedosto(v, f); });
+}
+
+function ohjeLisaaKuvaTiedosto(v, file) {
+  if(!/^image\//.test(file.type || 'image/jpeg')) { toast('Valitse kuvatiedosto'); return; }
+  if(v.kuvat.length >= OHJE_MAX_KUVIA) { toast('Enintään ' + OHJE_MAX_KUVIA + ' kuvaa per vaihe'); return; }
+  var k = {url: '', esi: '', tila: 'lahetetaan', nimi: file.name || ('ohje_' + Date.now() + '.jpg')};
+  v.kuvat.push(k);
+  if(v.kuvatEl) v.kuvatEl.appendChild(ohjeKuvaEl(k));
+  ohjePienennaKuva(file).then(function(dataUrl) {
+    k.esi = dataUrl;
+    return ohjeKuvaLahetaDrive(k);
+  }).catch(function(err) {
+    console.warn('Kuvan käsittely epäonnistui:', err);
+    k.tila = 'virhe';
+    ohjeKuvaPiirra(k);
+  });
+}
+
+function ohjePienennaKuva(file) {
+  return new Promise(function(resolve, reject) {
+    var fr = new FileReader();
+    fr.onerror = function() { reject(new Error('Tiedoston luku epäonnistui')); };
+    fr.onload = function(e) {
+      var img = new Image();
+      img.onerror = function() { reject(new Error('Kuvaa ei voitu avata')); };
+      img.onload = function() {
+        var suhde = Math.min(1, 1100 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * suhde));
+        c.height = Math.max(1, Math.round(img.height * suhde));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+function ohjeKuvaLahetaDrive(k) {
+  k.tila = 'lahetetaan';
+  ohjeKuvaPiirra(k);
+  var u = getUser();
+  return fetch(WEB_APP_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify({action: 'tallennaKuvaDriveen', kuva: k.esi, nimi: k.nimi, tekija: (u.name || u.email || 'Kayttomestari')})
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if(!d || !d.ok || !(d.url2 || d.url)) throw new Error((d && d.virhe) || 'Kuvan tallennus epäonnistui');
+    k.url = String(d.url2 || d.url).replace(/sz=w\d+/, 'sz=w1000');
+    k.tila = 'valmis';
+    ohjeKuvaPiirra(k);
+    ohjeLuonnosTallenna();
+  }).catch(function(err) {
+    console.warn('Ohjekuvan lähetys epäonnistui:', err);
+    k.tila = 'virhe';
+    ohjeKuvaPiirra(k);
+  });
+}
+
+function ohjeKuvaLahetaUudelleen(k) {
+  if(!k.esi || k.esi.indexOf('data:') !== 0) { ohjePoistaKuva(k); toast('Valitse kuva uudelleen'); return; }
+  ohjeKuvaLahetaDrive(k);
+}
+
+function ohjePoistaKuva(k) {
+  if(!ohje) return;
+  for(var i = 0; i < ohje.vaiheet.length; i++) {
+    var v = ohje.vaiheet[i];
+    var j = v.kuvat.indexOf(k);
+    if(j >= 0) {
+      v.kuvat.splice(j, 1);
+      if(k.el && k.el.parentNode) k.el.parentNode.removeChild(k.el);
+      ohjeLuonnosTallenna();
+      return;
+    }
+  }
+}
+
+// ── Sanelu (selaimen puheentunnistus, suomi) ────────────────
+function saneluTuettu() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+
+function saneluKytke(v) {
+  if(sanelu.haluttu && sanelu.kohde === v) { saneluLopeta(); return; }
+  if(sanelu.haluttu) { sanelu.kohde = v; saneluInterim(''); saneluPaivitaUI(); return; }
+  saneluAloita(v);
+}
+
+function saneluAloita(v) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) { toast('Selain ei tue sanelua – käytä näppäimistön mikrofonia'); return; }
+  var rec = new SR();
+  rec.lang = 'fi-FI';
+  rec.continuous = false;       // lyhyet pätkät + automaattinen jatko on luotettavampi kuin jatkuva tila
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.onresult = function(ev) { if(sanelu.rec === rec) saneluTulos(ev); };
+  rec.onerror  = function(ev) { if(sanelu.rec === rec) saneluVirhe(ev); };
+  rec.onend    = function()   { if(sanelu.rec === rec) saneluLoppui(); };
+  sanelu.rec = rec;
+  sanelu.kohde = v;
+  sanelu.haluttu = true;
+  sanelu.nopeat = 0;
+  sanelu.alkoi = Date.now();
+  try { rec.start(); }
+  catch(e) { sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null; toast('Sanelu ei käynnistynyt'); }
+  saneluPaivitaUI();
+}
+
+function saneluLopeta() {
+  sanelu.haluttu = false;
+  try { if(sanelu.rec) sanelu.rec.stop(); } catch(e) {}
+  if(!sanelu.rec) sanelu.kohde = null;       // muuten kohde säilyy onend-tapahtumaan, jotta viimeinen pätkä ehtii perille
+  saneluInterim('');
+  saneluPaivitaUI();
+}
+
+function saneluTulos(ev) {
+  var interim = '';
+  for(var i = ev.resultIndex; i < ev.results.length; i++) {
+    var r = ev.results[i];
+    var t = (r[0] && r[0].transcript) || '';
+    if(r.isFinal) saneluLisaa(t); else interim += t;
+  }
+  saneluInterim(interim);
+}
+
+function saneluLisaa(t) {
+  var v = sanelu.kohde;
+  if(!v || !ohje || ohje.vaiheet.indexOf(v) < 0) return;
+  t = String(t || '').trim();
+  if(!t) return;
+  var vanha = v.teksti || '';
+  if(!vanha || /[.!?]\s*$/.test(vanha)) t = t.charAt(0).toUpperCase() + t.slice(1);
+  if(!/[.!?:;,]$/.test(t)) t += '.';
+  var uusi = vanha + (vanha && !/\s$/.test(vanha) ? ' ' : '') + t;
+  v.teksti = uusi.slice(0, OHJE_MAX_TEKSTI);
+  if(v.taEl) { v.taEl.value = v.teksti; ohjeKasvata(v.taEl); v.taEl.scrollTop = v.taEl.scrollHeight; }
+  ohjeLuonnosTallenna();
+}
+
+function saneluVirhe(ev) {
+  var e = ev && ev.error;
+  if(e === 'no-speech' || e === 'aborted') return;   // ei vakava – onend jatkaa tarvittaessa
+  sanelu.haluttu = false;
+  if(e === 'not-allowed' || e === 'service-not-allowed') toast('Sanelu ei ole sallittu – salli mikrofoni tai käytä näppäimistön mikrofonia');
+  else if(e === 'audio-capture') toast('Mikrofonia ei löytynyt');
+  else if(e === 'network') toast('Sanelu tarvitsee verkkoyhteyden');
+  else if(e === 'language-not-supported') toast('Suomea ei tueta sanelussa tässä selaimessa');
+  else toast('Sanelu epäonnistui');
+  saneluPaivitaUI();
+}
+
+function saneluLoppui() {
+  if(!sanelu.haluttu) {
+    sanelu.rec = null; sanelu.kohde = null;
+    saneluInterim('');
+    saneluPaivitaUI();
+    return;
+  }
+  // Selain päätti istunnon (tauko puheessa) → jatketaan heti
+  if(Date.now() - sanelu.alkoi < 500) sanelu.nopeat++; else sanelu.nopeat = 0;
+  if(sanelu.nopeat >= 5) {
+    sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null;
+    toast('Sanelu keskeytyi – paina Sanele uudelleen');
+    saneluInterim('');
+    saneluPaivitaUI();
+    return;
+  }
+  var rec = sanelu.rec;
+  setTimeout(function() {
+    if(!sanelu.haluttu || sanelu.rec !== rec) return;
+    try { sanelu.alkoi = Date.now(); rec.start(); }
+    catch(e) { sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null; saneluInterim(''); toast('Sanelu keskeytyi'); }
+    saneluPaivitaUI();
+  }, 150);
+}
+
+function saneluInterim(txt) {
+  if(!ohje) return;
+  ohje.vaiheet.forEach(function(v) {
+    if(v.intEl) v.intEl.textContent = (txt && v === sanelu.kohde) ? txt + ' …' : '';
+  });
+}
+
+function saneluPaivitaUI() {
+  if(ohje) {
+    ohje.vaiheet.forEach(function(v) {
+      var paalla = sanelu.haluttu && sanelu.kohde === v;
+      if(v.micEl) {
+        v.micEl.classList.toggle('rec', paalla);
+        var sp = v.micEl.querySelector('span');
+        if(sp) sp.textContent = paalla ? 'Lopeta' : 'Sanele';
+      }
+      if(v.el) v.el.classList.toggle('rec', paalla);
+    });
+  }
+  var sub = document.getElementById('ohjeEdSub');
+  if(sub) sub.textContent = sanelu.haluttu ? 'Kuuntelee… puhu rauhallisesti' : 'Kirjoita tai sanele. Lisää kuvat sitä mukaa.';
+}
+
+// ── Tallennus (Sheets + PDF Driveen) ────────────────────────
+function ohjeTallennusNappi(kesken) {
+  var b = document.getElementById('ohjeTallennaBtn');
+  if(!b) return;
+  b.disabled = !!kesken;
+  b.innerHTML = kesken
+    ? '<i class="ti ti-loader-2 ohje-spin" style="margin-right:6px"></i>Tallennetaan…'
+    : '<i class="ti ti-device-floppy" style="margin-right:6px"></i>' + (ohje && !ohje.uusi ? 'Tallenna muutokset' : 'Tallenna Driveen');
+}
+
+function ohjeTallenna() {
+  if(!ohje || ohjeTallennetaan) return;
+  ohjeKentta();
+  var otsikko = String(ohje.otsikko || '').trim();
+  if(!otsikko) {
+    var ot = document.getElementById('ohjeOtsikko');
+    ot.classList.add('err'); ot.focus();
+    toast('Anna ohjeelle otsikko');
+    return;
+  }
+  var kesken = false, virhe = false, vaiheet = [];
+  ohje.vaiheet.forEach(function(v) {
+    v.kuvat.forEach(function(k) {
+      if(k.tila === 'lahetetaan') kesken = true;
+      if(k.tila === 'virhe') virhe = true;
+    });
+    var teksti = String(v.teksti || '').trim();
+    var kuvat = v.kuvat.filter(function(k) { return k.tila === 'valmis' && k.url; }).map(function(k) { return k.url; });
+    if(teksti || kuvat.length) vaiheet.push({teksti: teksti, kuvat: kuvat});
+  });
+  if(kesken) { toast('Kuvia lähetetään vielä – odota hetki'); return; }
+  if(virhe)  { toast('Kuvan lähetys epäonnistui – paina kuvaa tai poista se'); return; }
+  if(!vaiheet.length) { toast('Lisää ainakin yksi vaihe'); return; }
+
+  saneluLopeta();
+  ohjeTallennetaan = true;
+  ohjeTallennusNappi(true);
+  var u = getUser();
+  var uusi = ohje.uusi;
+  var tallennettava = ohje;
+  fetch(WEB_APP_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify({
+      action: 'tallennaOhje', id: ohje.id, otsikko: otsikko, kategoria: ohje.kategoria, laite: String(ohje.laite || '').trim(),
+      vaiheet: vaiheet, tekija: (u.name || u.email || ''), email: (u.email || '')
+    })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if(!d || !d.ok) throw new Error((d && d.virhe) || 'Tallennus epäonnistui');
+    var tallennettu = ohjeSiivoa(d.ohje);
+    if(tallennettu) {
+      ohjeLista = [tallennettu].concat(ohjeLista.filter(function(o) { return o.id !== tallennettu.id; }));
+      ohjeTallennaCache();
+      ohjeRenderLista();
+    } else {
+      haeOhjeet();
+    }
+    if(uusi) { clearTimeout(ohjeLuonnosTimer); try { localStorage.removeItem(LS_OHJE_LUONNOS); } catch(e) {} }
+    if(ohje === tallennettava) ohje = null;
+    ohjeTallennetaan = false;
+    closeModal('ohjeEditoriModal');
+    ohjePaivitaNappi();
+    toast(d.pdfOk ? 'Ohje tallennettu Driveen ✓' : 'Ohje tallennettu (PDF-kopio ei onnistunut)');
+  }).catch(function(err) {
+    ohjeTallennetaan = false;
+    ohjeTallennusNappi(false);
+    toast('Tallennus epäonnistui: ' + ohjeVirheTeksti(err));
+    console.warn('Ohjeen tallennus epäonnistui:', err);
+  });
+}
+
+function ohjePoista() {
+  if(!ohje || ohje.uusi || ohjeTallennetaan) return;
+  if(!confirm('Poistetaanko ohje "' + ohje.otsikko + '"?')) return;
+  var id = ohje.id;
+  var u = getUser();
+  ohjeTallennetaan = true;
+  fetch(WEB_APP_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify({action: 'poistaOhje', id: id, email: (u.email || '')})
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if(!d || !d.ok) throw new Error((d && d.virhe) || 'Poisto epäonnistui');
+    ohjeLista = ohjeLista.filter(function(o) { return o.id !== id; });
+    ohjeTallennaCache();
+    ohjeRenderLista();
+    ohje = null;
+    ohjeTallennetaan = false;
+    saneluLopeta();
+    closeModal('ohjeEditoriModal');
+    toast('Ohje poistettu');
+  }).catch(function(err) {
+    ohjeTallennetaan = false;
+    toast('Poisto epäonnistui: ' + ohjeVirheTeksti(err));
+  });
+}
+
+// KIRJAUTUMINEN
+function getUser() { try { return JSON.parse(localStorage.getItem('kh_user')||'{}'); } catch(e) { return {}; } }
+
+function onGoogleKirjautuminen(resp) {
+  try {
+    var p = parseJwt(resp.credential);
+    var email = (p.email||'').toLowerCase();
+    var sallittu = false;
+    for(var i=0;i<SALLITUT.length;i++) { if(SALLITUT[i].toLowerCase()===email){sallittu=true;break;} }
+    if(sallittu) {
+      localStorage.setItem('kh_user',JSON.stringify({email:p.email,name:p.name,exp:Math.floor(Date.now()/1000)+30*86400}));
+      kaynnistaSovellus(p.name);
+    } else {
+      document.getElementById('loginErr').style.display='block';
+    }
+  } catch(e) {
+    document.getElementById('loginErr').style.display='block';
+    document.getElementById('loginErr').textContent='Kirjautumisvirhe: '+e.message;
+  }
+}
+
+function parseJwt(token) {
+  var base64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  return JSON.parse(atob(base64));
+}
+
+function tarkistaIstunto() {
+  try {
+    var vanha = JSON.parse(localStorage.getItem('km_user')||'null');
+    if(vanha && vanha.email && vanha.exp*1000 > Date.now()) {
+      localStorage.setItem('kh_user',JSON.stringify(vanha));
+      localStorage.removeItem('km_user');
+      kaynnistaSovellus(vanha.name);
+      return true;
+    }
+  } catch(e) {}
+  var u = getUser();
+  if(u.email && u.exp*1000 > Date.now()) { kaynnistaSovellus(u.name); return true; }
+  return false;
+}
+
+function kaynnistaSovellus(nimi) {
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  setTimeout(function() {
+    try { lsGet(LS_TAP).slice(0,10).reverse().forEach(function(t){lisaaTap(t.otsikko,t.meta,t.tyyppi,false,t.sisalto||'');}); } catch(e) {}
+    try { lsGet(LS_PV).forEach(function(v){lisaaPv(v,false);}); } catch(e) {}
+    try {
+      var lr = lsGet(LS_RAP);
+      lr.slice(0,20).forEach(function(r){lisaaRaporttiUI(r);});
+      var qr = document.getElementById('qRaportit');
+      if(qr && lr.length) qr.textContent = lr.length;
+    } catch(e) {}
+    // Hae käyttäjätiedot Sheetsistä
+    haeTiedotSheetsista();
+    try { haeSheetsData(); } catch(e) {}
+    setInterval(function(){try{haeSheetsData();}catch(e){}}, 30000);
+    // Tarkista uudet viestit 30s välein
+    haeViestit();
+    setInterval(function(){try{haeViestit();}catch(e){}}, 30000);
+    try { ohjeAlusta(); } catch(e) { console.warn('Ohjeiden alustus epäonnistui:', e); }
+  }, 100);
+}
+
+async function haeTiedotSheetsista() {
+  try {
+    var u = getUser();
+    if(!u.email) return;
+    var resp = await fetch(WEB_APP_URL + '?action=haeTiedot&email=' + encodeURIComponent(u.email));
+    var data = await resp.json();
+    if(data.ok && data.tiedot) {
+      // Tallenna localStorage:iin
+      var nykyiset = JSON.parse(localStorage.getItem('kh_omat_tiedot')||'{}');
+      // Yhdistetään – localStorage voittaa jos on uudempi
+      var yhdistetty = Object.assign({}, data.tiedot, nykyiset);
+      localStorage.setItem('kh_omat_tiedot', JSON.stringify(yhdistetty));
+    }
+  } catch(e) {}
+}
+
+window.addEventListener('load', function() {
+  if(tarkistaIstunto()) return;
+  try {
+    google.accounts.id.initialize({client_id:CLIENT_ID,callback:onGoogleKirjautuminen,auto_select:false});
+    google.accounts.id.renderButton(document.getElementById('googleBtn'),{theme:'outline',size:'large',text:'signin_with',locale:'fi',width:280});
+    google.accounts.id.prompt();
+  } catch(e) {
+    document.getElementById('googleBtn').innerHTML='<div style="color:var(--red);font-size:12px;margin-top:8px">Kirjautuminen ei latautunut - paivita sivu</div>';
+  }
+});
+</script>
+</body>
+</html>
