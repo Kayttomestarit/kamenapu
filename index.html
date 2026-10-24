@@ -217,6 +217,8 @@ button,input,select,textarea{font-family:inherit}
 .ohje-foot-btns{display:flex;gap:8px}
 .ohje-btn-s{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px;border:var(--border);border-radius:var(--r);background:#fff;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
 .ohje-btn-s i{font-size:17px}
+/* Pitkät ilmoitukset rivittyvät ruudun sisään (aiemmin nowrap leikkasi ne puhelimen reunoilta) */
+.toast{white-space:normal;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.4}
 </style>
 </head>
 <body>
@@ -560,7 +562,7 @@ button,input,select,textarea{font-family:inherit}
       <p class="lbl" style="margin-top:4px">Vaiheet</p>
       <div id="ohjeVaiheet"></div>
       <button type="button" class="ohje-lisaa" id="ohjeLisaaBtn" onclick="ohjeLisaaVaihe()"><i class="ti ti-plus"></i>Lisää vaihe</button>
-      <p class="ohje-vihje-txt" style="margin:12px 2px 0">Sanelu: paina <b>Sanele</b> ja puhu. Jos nappia ei näy, käytä puhelimen näppäimistön mikrofonia. Yhteen vaiheeseen voi lisätä useita kuvia.</p>
+      <p class="ohje-vihje-txt" id="ohjeSaneluVihje" style="margin:12px 2px 0">Sanelu: paina <b>Sanele</b> ja puhu. Jos nappia ei näy tai sanelu ei toimi, käytä puhelimen näppäimistön mikrofonia. Yhteen vaiheeseen voi lisätä useita kuvia.</p>
     </div>
     <div class="ohje-foot">
       <button class="btn-p" id="ohjeTallennaBtn" onclick="ohjeTallenna()" style="margin-top:0"><i class="ti ti-device-floppy" style="margin-right:6px"></i>Tallenna Driveen</button>
@@ -1251,7 +1253,8 @@ var ohje             = null;   // editorissa auki oleva ohje
 var ohjeKuvaVaihe    = null;   // vaihe, johon seuraava valittu kuva liitetään
 var ohjeTallennetaan = false;
 var ohjeLuonnosTimer = null;
-var sanelu = {rec:null, haluttu:false, kohde:null, alkoi:0, nopeat:0};
+// sanelu.onnistui = tunnistus on tuottanut tuloksia tällä sivulatauksella; sanelu.pois = laite ei selvästi tue sanelua → nappi piilotetaan
+var sanelu = {rec:null, haluttu:false, kohde:null, alkoi:0, nopeat:0, tuloksia:0, onnistui:false, pois:false, syy:'', polku:[]};
 
 // ── Apufunktiot ─────────────────────────────────────────────
 function htmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -1781,7 +1784,21 @@ function ohjePoistaKuva(k) {
 }
 
 // ── Sanelu (selaimen puheentunnistus, suomi) ────────────────
-function saneluTuettu() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+// iPhonen aloitusnäytön sovelluksessa (navigator.standalone) Apple ei anna verkkosivulle puheentunnistusta
+// (WebKit-bugi 225298, suljettu "LATER" ilman korjausta) → Sanele piilotetaan, näppäimistön mikrofoni toimii silti.
+function saneluIosSovellus() { return window.navigator.standalone === true; }
+function saneluIos() { return /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function saneluTuettu() {
+  if(sanelu.pois || saneluIosSovellus()) return false;
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+// Pieni tapahtumaloki (start>loppu>…) – näytetään vain jos sanelu ei toimi, jotta syy selviää
+function saneluMerkitse(s) {
+  var p = sanelu.polku;
+  if(p[p.length - 1] !== s) p.push(s);
+  if(p.length > 12) p.shift();
+}
 
 function saneluKytke(v) {
   if(sanelu.haluttu && sanelu.kohde === v) { saneluLopeta(); return; }
@@ -1791,22 +1808,33 @@ function saneluKytke(v) {
 
 function saneluAloita(v) {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR) { toast('Selain ei tue sanelua – käytä näppäimistön mikrofonia'); return; }
+  if(!SR || saneluIosSovellus()) { toast('Sanelu ei toimi tässä – käytä näppäimistön mikrofonia'); saneluPaivitaUI(); return; }
   var rec = new SR();
   rec.lang = 'fi-FI';
   rec.continuous = false;       // lyhyet pätkät + automaattinen jatko on luotettavampi kuin jatkuva tila
   rec.interimResults = true;
   rec.maxAlternatives = 1;
-  rec.onresult = function(ev) { if(sanelu.rec === rec) saneluTulos(ev); };
+  rec.onresult = function(ev) {
+    if(sanelu.rec !== rec) return;
+    sanelu.tuloksia++; sanelu.onnistui = true;
+    saneluMerkitse('tulos');
+    saneluTulos(ev);
+  };
   rec.onerror  = function(ev) { if(sanelu.rec === rec) saneluVirhe(ev); };
-  rec.onend    = function()   { if(sanelu.rec === rec) saneluLoppui(); };
+  rec.onend    = function()   { if(sanelu.rec === rec) { saneluMerkitse('loppu'); saneluLoppui(); } };
+  ['start', 'audiostart', 'speechstart'].forEach(function(n) {
+    rec['on' + n] = function() { if(sanelu.rec === rec) saneluMerkitse(n); };
+  });
   sanelu.rec = rec;
   sanelu.kohde = v;
   sanelu.haluttu = true;
   sanelu.nopeat = 0;
+  sanelu.tuloksia = 0;
+  sanelu.syy = '';
+  sanelu.polku = [];
   sanelu.alkoi = Date.now();
   try { rec.start(); }
-  catch(e) { sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null; toast('Sanelu ei käynnistynyt'); }
+  catch(e) { sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null; sanelu.syy = (e && e.name) || 'start'; toast('Sanelu ei käynnistynyt'); }
   saneluPaivitaUI();
 }
 
@@ -1817,6 +1845,9 @@ function saneluLopeta() {
   saneluInterim('');
   saneluPaivitaUI();
 }
+
+// Sovellus meni taustalle → mikrofoni ei jää "päälle" näkyviin
+document.addEventListener('visibilitychange', function() { if(document.hidden && sanelu.haluttu) saneluLopeta(); });
 
 function saneluTulos(ev) {
   var interim = '';
@@ -1843,14 +1874,26 @@ function saneluLisaa(t) {
 }
 
 function saneluVirhe(ev) {
-  var e = ev && ev.error;
+  var e = (ev && ev.error) || 'tuntematon';
+  sanelu.syy = e;
+  saneluMerkitse('virhe:' + e);
   if(e === 'no-speech' || e === 'aborted') return;   // ei vakava – onend jatkaa tarvittaessa
   sanelu.haluttu = false;
-  if(e === 'not-allowed' || e === 'service-not-allowed') toast('Sanelu ei ole sallittu – salli mikrofoni tai käytä näppäimistön mikrofonia');
-  else if(e === 'audio-capture') toast('Mikrofonia ei löytynyt');
-  else if(e === 'network') toast('Sanelu tarvitsee verkkoyhteyden');
-  else if(e === 'language-not-supported') toast('Suomea ei tueta sanelussa tässä selaimessa');
-  else toast('Sanelu epäonnistui');
+  if(e === 'not-allowed') {
+    toast('Sanelu ei ole sallittu – salli mikrofoni tai käytä näppäimistön mikrofonia');
+  } else if(e === 'service-not-allowed') {
+    if(!sanelu.onnistui) sanelu.pois = true;         // laite tai tila ei salli puheentunnistusta lainkaan
+    toast('Sanelu ei ole käytössä tällä laitteella – käytä näppäimistön mikrofonia');
+  } else if(e === 'audio-capture') {
+    toast('Mikrofonia ei löytynyt');
+  } else if(e === 'network') {
+    toast('Sanelu tarvitsee verkkoyhteyden');
+  } else if(e === 'language-not-supported') {
+    if(!sanelu.onnistui) sanelu.pois = true;
+    toast('Suomea ei tueta sanelussa tässä selaimessa');
+  } else {
+    toast('Sanelu epäonnistui (' + e + ')');
+  }
   saneluPaivitaUI();
 }
 
@@ -1861,22 +1904,31 @@ function saneluLoppui() {
     saneluPaivitaUI();
     return;
   }
-  // Selain päätti istunnon (tauko puheessa) → jatketaan heti
-  if(Date.now() - sanelu.alkoi < 500) sanelu.nopeat++; else sanelu.nopeat = 0;
-  if(sanelu.nopeat >= 5) {
-    sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null;
-    toast('Sanelu keskeytyi – paina Sanele uudelleen');
-    saneluInterim('');
-    saneluPaivitaUI();
-    return;
-  }
+  // Istunto päättyi heti ilman yhtään tulosta = laite ei oikeasti kuuntele. Muuten (tauko puheessa) jatketaan heti.
+  if(Date.now() - sanelu.alkoi < 700 && sanelu.tuloksia === 0) sanelu.nopeat++; else sanelu.nopeat = 0;
+  if(sanelu.nopeat >= 3) { saneluLuovuta(); return; }
   var rec = sanelu.rec;
   setTimeout(function() {
     if(!sanelu.haluttu || sanelu.rec !== rec) return;
-    try { sanelu.alkoi = Date.now(); rec.start(); }
+    try { sanelu.alkoi = Date.now(); sanelu.tuloksia = 0; rec.start(); }
     catch(e) { sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null; saneluInterim(''); toast('Sanelu keskeytyi'); }
     saneluPaivitaUI();
   }, 150);
+}
+
+// Tunnistus katkeaa heti kerta toisensa jälkeen. Jos se ei ole koskaan tuottanut tulosta, laite ei tue sanelua → nappi pois.
+function saneluLuovuta() {
+  var toimi = sanelu.onnistui;
+  sanelu.haluttu = false; sanelu.rec = null; sanelu.kohde = null;
+  saneluInterim('');
+  if(toimi) {
+    toast('Sanelu keskeytyi – paina Sanele uudelleen');
+  } else {
+    sanelu.pois = true;
+    if(!sanelu.syy) sanelu.syy = 'ei vastausta';
+    toast('Sanelu ei toimi tällä laitteella – käytä näppäimistön mikrofonia');
+  }
+  saneluPaivitaUI();
 }
 
 function saneluInterim(txt) {
@@ -1886,20 +1938,39 @@ function saneluInterim(txt) {
   });
 }
 
+function saneluVihje(tuettu) {
+  var s;
+  if(tuettu) {
+    s = 'Sanelu: paina <b>Sanele</b> ja puhu. Jos nappia ei näy tai sanelu ei toimi, käytä puhelimen näppäimistön mikrofonia.';
+  } else {
+    s = 'Sanelu: napauta tekstikenttää ja paina näppäimistön mikrofonia.';
+    if(saneluIos()) s += ' Jos mikrofonia ei näy, ota Sanelu käyttöön: Asetukset → Yleiset → Näppäimistö.';
+  }
+  s += ' Yhteen vaiheeseen voi lisätä useita kuvia.';
+  if(sanelu.pois && !saneluIosSovellus()) s += ' (Tekninen tieto: ' + htmlEsc(sanelu.syy || 'ei tietoa') + ' / ' + htmlEsc(sanelu.polku.join('>')) + ')';
+  return s;
+}
+
 function saneluPaivitaUI() {
+  var tuettu = saneluTuettu();
   if(ohje) {
     ohje.vaiheet.forEach(function(v) {
       var paalla = sanelu.haluttu && sanelu.kohde === v;
       if(v.micEl) {
+        v.micEl.style.display = tuettu ? '' : 'none';
         v.micEl.classList.toggle('rec', paalla);
         var sp = v.micEl.querySelector('span');
         if(sp) sp.textContent = paalla ? 'Lopeta' : 'Sanele';
       }
+      if(v.taEl) v.taEl.placeholder = tuettu ? 'Kirjoita tai sanele vaiheen ohje…' : 'Kirjoita vaiheen ohje tai sanele näppäimistön mikrofonilla…';
       if(v.el) v.el.classList.toggle('rec', paalla);
     });
   }
   var sub = document.getElementById('ohjeEdSub');
-  if(sub) sub.textContent = sanelu.haluttu ? 'Kuuntelee… puhu rauhallisesti' : 'Kirjoita tai sanele. Lisää kuvat sitä mukaa.';
+  if(sub) sub.textContent = sanelu.haluttu ? 'Kuuntelee… puhu rauhallisesti'
+    : (tuettu ? 'Kirjoita tai sanele. Lisää kuvat sitä mukaa.' : 'Kirjoita tai sanele näppäimistön mikrofonilla. Lisää kuvat sitä mukaa.');
+  var vihje = document.getElementById('ohjeSaneluVihje');
+  if(vihje) vihje.innerHTML = saneluVihje(tuettu);
 }
 
 // ── Tallennus (Sheets + PDF Driveen) ────────────────────────
