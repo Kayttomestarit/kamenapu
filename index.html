@@ -289,16 +289,16 @@ button,input,select,textarea{font-family:inherit}
         <button onclick="suljeHaku()" style="font-size:13px;color:var(--blue);background:none;border:none;cursor:pointer;margin-top:4px">Sulje haku</button>
       </div>
       <div id="etusivuSisalto">
-        <div class="qgrid">
+        <p class="lbl">Tapahtumat tänään</p>
+        <div id="tapLista"><div class="pv-empty" id="tapTyhja">Ei tapahtumia tänään</div></div>
+        <p class="lbl" style="margin-top:16px">Pikaviestikanava</p>
+        <div id="pvLista"><div class="pv-empty" id="pvTyhja">Ei pikaviestejä</div></div>
+        <div class="qgrid" style="margin-top:16px">
           <div class="qcard" onclick="goTab('raportit')"><i class="ti ti-clipboard-list" style="font-size:20px;color:var(--blue)"></i><div class="qnum" id="qRaportit">0</div><div class="qlbl">Raporttia</div></div>
           <div class="qcard" onclick="goTab('tiketit')"><i class="ti ti-alert-triangle" style="font-size:20px;color:var(--amber)"></i><div class="qnum">15</div><div class="qlbl">Tikettia</div></div>
           <div class="qcard" onclick="goTab('laitteet')"><i class="ti ti-device-tv" style="font-size:20px;color:var(--green)"></i><div class="qnum">5</div><div class="qlbl">Studiota</div></div>
           <div class="qcard" onclick="goTab('ohjeet')"><i class="ti ti-book" style="font-size:20px;color:#6d28d9"></i><div class="qnum" id="qOhjeet">8</div><div class="qlbl">Ohjetta</div></div>
         </div>
-        <p class="lbl">Pikaviestikanava</p>
-        <div id="pvLista"><div class="pv-empty" id="pvTyhja">Ei pikaviestejä</div></div>
-        <p class="lbl" style="margin-top:16px">Viimeisimmät tapahtumat</p>
-        <div id="tapLista"><div class="pv-empty" id="tapTyhja">Ei tapahtumia</div></div>
       </div>
     </div>
 
@@ -770,24 +770,95 @@ function lahetaKuvaDriveen(inputId, tekija) {
 }
 
 // TAPAHTUMAT
-function lisaaTap(otsikko, meta, tyyppi, tallenna, sisalto) {
-  if(tallenna) {
-    var l = lsGet(LS_TAP);
-    l.unshift({otsikko:otsikko,meta:meta,tyyppi:tyyppi,sisalto:sisalto||'',ts:Date.now()});
-    lsSet(LS_TAP, l.slice(0,50));
+// TAPAHTUMAT TÄNÄÄN: rakennetaan jaetuista raporteista (Sheets) + tämän laitteen vielä lähettämättömistä raporteista.
+// Sama lista kaikille käyttäjille. Sisältö piirretään textContentilla (ei HTML:ää).
+var SHEETS_RAP = [];
+function pvmAvain(p) {
+  var s = String(p == null ? '' : p).trim(), m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if(m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return '';
+}
+function tanaanAvain() {
+  var n = new Date();
+  return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+}
+function raporttiKlo(r) {
+  var m = String(siivaaVuoro(r.vuoro) || '').match(/(\d{1,2}):(\d{2})/);
+  return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+}
+function yhdistaRaportit(sheets) {
+  sheets = sheets || [];
+  var kaikki = sheets.slice();
+  lsGet(LS_RAP).forEach(function(lr) {
+    var onko = sheets.some(function(sr) {
+      return String(sr.pvm)===String(lr.pvm) && String(sr.sisalto||'').slice(0,30)===String(lr.sisalto||'').slice(0,30);
+    });
+    if(!onko) kaikki.push(lr);
+  });
+  kaikki.sort(function(a,b) { return (b.id||0)-(a.id||0); });
+  return kaikki;
+}
+function tapTyyppi(status) {
+  var s = String(status || '').toLowerCase();
+  if(s === 'ok' || s === 'normaali') return 'ok';
+  if(s.indexOf('kriit') >= 0 || s.indexOf('mi-') === 0 || s === 'tarkea') return 'err';
+  return 'warn';
+}
+function luoTapahtuma(r) {
+  var vuoro = siivaaVuoro(r.vuoro), klo = raporttiKlo(r);
+  var rivit = String(r.sisalto || '').split('\n').filter(function(l) { return l.trim(); });
+  var kamera = /^\S+\s+\d{1,2}:\d{2}/.test(vuoro);
+  var otsikko = kamera
+    ? ('KAMERAPORTTI ' + vuoro.replace(/\s*\d{1,2}:\d{2}.*$/, '')).trim() + ' - ' + (rivit[0] || '').trim().slice(0, 50)
+    : (r.studio || 'Huomio') + ' - ' + String(r.sisalto || '').trim().slice(0, 60);
+  var meta = (klo ? 'klo ' + klo + ' - ' : '') + naytaTila(r.status) + (r.tekija ? ' - ' + r.tekija : '');
+  var tyyppi = tapTyyppi(r.status);
+  var el = document.createElement('div');
+  el.className = 'te' + (r.sisalto ? ' click' : '');
+  var dot = document.createElement('div');
+  dot.className = 'te-dot ' + (tyyppi === 'ok' ? 'tdok' : tyyppi === 'err' ? 'tderr' : 'tdwarn');
+  var ic = document.createElement('i');
+  ic.className = 'ti ' + (tyyppi === 'ok' ? 'ti-check' : tyyppi === 'err' ? 'ti-x' : 'ti-alert-triangle');
+  dot.appendChild(ic);
+  var body = document.createElement('div'); body.className = 'te-body';
+  var t = document.createElement('div'); t.className = 'te-title'; t.textContent = otsikko;
+  var m = document.createElement('div'); m.className = 'te-meta'; m.textContent = meta;
+  if(r.sisalto) {
+    var lisaa = document.createElement('span');
+    lisaa.style.cssText = 'color:var(--blue);font-size:12px';
+    lisaa.textContent = ' lue lisää';
+    m.appendChild(lisaa);
   }
+  body.appendChild(t); body.appendChild(m);
+  el.appendChild(dot); el.appendChild(body);
+  if(r.sisalto) {
+    el.style.cursor = 'pointer';
+    el.onclick = function() {
+      avaaReader(siivaaPvm(r.pvm) + (vuoro ? ' - ' + vuoro : ''), (r.studio || '') + (r.tekija ? ' - ' + r.tekija : ''), r.sisalto || '', r.tiketit || '', r.kuva || '');
+    };
+  }
+  return el;
+}
+function piirraTapahtumat() {
   var lista = document.getElementById('tapLista');
   if(!lista) return;
-  otsikko = tidyTap(otsikko); meta = tidyTap(meta);
-  var tyhja = document.getElementById('tapTyhja');
-  if(tyhja) tyhja.remove();
-  var el = document.createElement('div');
-  el.className = 'te' + (sisalto ? ' click' : '');
-  if(sisalto) { el.style.cursor='pointer'; var _ot=otsikko,_m=meta,_s=sisalto; el.onclick=function(){avaaReader(_ot,_m,_s,'');}; }
-  var dc = tyyppi==='ok'?'tdok':tyyppi==='err'?'tderr':'tdwarn';
-  var ic = tyyppi==='ok'?'ti-check':tyyppi==='err'?'ti-x':'ti-alert-triangle';
-  el.innerHTML = '<div class="te-dot '+dc+'"><i class="ti '+ic+'"></i></div><div class="te-body"><div class="te-title">'+otsikko+'</div><div class="te-meta">'+meta+(sisalto?' <span style="color:var(--blue);font-size:11px">lue lisää</span>':'')+'</div></div>';
-  lista.insertBefore(el, lista.firstChild);
+  var tanaan = tanaanAvain();
+  var rivit = yhdistaRaportit(SHEETS_RAP).filter(function(r) { return pvmAvain(r.pvm) === tanaan; });
+  rivit.sort(function(a, b) {
+    var ka = raporttiKlo(a), kb = raporttiKlo(b);
+    if(ka !== kb) return ka < kb ? 1 : -1;
+    return (b.id || 0) - (a.id || 0);
+  });
+  while(lista.firstChild) lista.removeChild(lista.firstChild);
+  if(!rivit.length) {
+    var tyhja = document.createElement('div');
+    tyhja.className = 'pv-empty'; tyhja.id = 'tapTyhja'; tyhja.textContent = 'Ei tapahtumia tänään';
+    lista.appendChild(tyhja);
+    return;
+  }
+  rivit.slice(0, 30).forEach(function(r) { lista.appendChild(luoTapahtuma(r)); });
 }
 
 // NÄYTTÖMUUNNOKSET (Sheetsiin tallennetut arvot 'Paiva' ja 'Tarkea' pysyvät ennallaan)
@@ -910,22 +981,16 @@ async function haeSheetsData() {
     var resp = await fetch(WEB_APP_URL+'?t='+Date.now());
     var data = await resp.json();
     if(!data.ok) return;
+    SHEETS_RAP = Array.isArray(data.raportit) ? data.raportit : [];
     if(data.raportit && data.raportit.length) {
       var sec = document.getElementById('sec-raportit');
       sec.querySelectorAll('.card').forEach(function(c){c.remove();});
-      var lsRap = lsGet(LS_RAP);
-      var kaikki = data.raportit.slice();
-      lsRap.forEach(function(lr) {
-        var onko = data.raportit.some(function(sr) {
-          return String(sr.pvm)===String(lr.pvm) && String(sr.sisalto||'').slice(0,30)===String(lr.sisalto||'').slice(0,30);
-        });
-        if(!onko) kaikki.push(lr);
-      });
-      kaikki.sort(function(a,b) { return (b.id||0)-(a.id||0); });
+      var kaikki = yhdistaRaportit(data.raportit);
       kaikki.forEach(function(r) { sec.appendChild(luoKortti(r)); });
       var qr = document.getElementById('qRaportit');
       if(qr) qr.textContent = kaikki.length;
     }
+    piirraTapahtumat();
     if(data.pikaviestit && data.pikaviestit.length) {
       data.pikaviestit.forEach(function(v) { lisaaPv(v, true); });
     }
@@ -956,7 +1021,7 @@ async function submitKamera() {
   } catch(e) {}
   btn.textContent='Lähetä kameraportti'; btn.disabled=false;
   lisaaRaporttiUI(r);
-  lisaaTap(otsikko+' - '+teksti.split('\n')[0].slice(0,50),'Tänään klo '+klo+' - '+status,status==='OK'?'ok':status==='Kriittinen'||status==='MI-tilanne'?'err':'warn',true,teksti);
+  piirraTapahtumat();
   var qr = document.getElementById('qRaportit');
   if(qr) qr.textContent = parseInt(qr.textContent||'0')+1;
   poistaKuva('kameraKuva','kameraEsik');
@@ -987,7 +1052,7 @@ async function submitHuomio() {
   } catch(e) {}
   btn.textContent='Tallenna huomio'; btn.disabled=false;
   lisaaRaporttiUI(r);
-  lisaaTap(studio+' - '+teksti.slice(0,60),'Tänään klo '+klo+' - '+status,tarkeys==='tarkea'?'err':'ok',true,teksti);
+  piirraTapahtumat();
   var qr = document.getElementById('qRaportit');
   if(qr) qr.textContent = parseInt(qr.textContent||'0')+1;
   poistaKuva('huomioKuva','huomioEsik');
@@ -2209,7 +2274,7 @@ function kaynnistaSovellus(nimi) {
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('app').style.display='flex';
   setTimeout(function() {
-    try { lsGet(LS_TAP).slice(0,10).reverse().forEach(function(t){lisaaTap(t.otsikko,t.meta,t.tyyppi,false,t.sisalto||'');}); } catch(e) {}
+    try { piirraTapahtumat(); } catch(e) {}
     try { lsGet(LS_PV).forEach(function(v){lisaaPv(v,false);}); } catch(e) {}
     try {
       var lr = lsGet(LS_RAP);
